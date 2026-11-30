@@ -120,9 +120,9 @@
 
 			<!-- yard numbers (top set reads from the near sideline, bottom set upside down) -->
 			<template v-for="n in numbers" :key="'n' + n.yard">
-				<text :x="toX(n.yard)" :y="WIDTH - 5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle"
+				<text :x="toX(n.yard)" :y="WIDTH - 5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle" letter-spacing="1.2"
 					dominant-baseline="central" :transform="textRotate(toX(n.yard), WIDTH - 5)">{{ n.label }}</text>
-				<text :x="toX(n.yard)" y="5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle"
+				<text :x="toX(n.yard)" y="5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle" letter-spacing="1.2"
 					dominant-baseline="central" :transform="`rotate(${vertical ? 90 : 180} ${toX(n.yard)} 5)`">{{ n.label }}</text>
 			</template>
 
@@ -148,9 +148,8 @@
 				<g :transform="vertical ? 'rotate(-90)' : ''">
 					<text :transform="ballDirection ? 'rotate(45)' : 'scale(-1 1) rotate(45)'" font-size="5" text-anchor="middle"
 						dominant-baseline="central">🏈</text>
-					<path :d="ballDirection ? 'M2.5 -3.8 L5.5 -3.8 M4.3 -4.8 L5.5 -3.8 L4.3 -2.8'
-						: 'M-2.5 -3.8 L-5.5 -3.8 M-4.3 -4.8 L-5.5 -3.8 L-4.3 -2.8'"
-						stroke="#fff" stroke-width="0.4" fill="none" stroke-linecap="round" />
+					<polygon :points="ballDirection ? '0,-2.5 0,2.5 5,0' : '0,-2.5 0,2.5 -5,0'"
+						fill="#fff" stroke="#333" stroke-width="0.2" stroke-linejoin="round" />
 				</g>
 			</g>
 
