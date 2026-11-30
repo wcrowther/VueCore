@@ -15,6 +15,8 @@
 
 	<div class="w-full">
 
+		<TimelineBar :timeline="store.timeline" />
+
 		<div class="flex flex-wrap items-center gap-x-6 gap-y-1 mb-3 text-sm font-bold">
 			<span>{{ store.homeTeam }} {{ store.homeScore }}</span>
 			<span>{{ store.awayTeam }} {{ store.awayScore }}</span>
@@ -34,9 +36,18 @@
 			<button :class="btn" @click="store.nextDown()">Next down</button>
 			<button :class="btn" @click="store.resetGame()">Reset</button>
 
-			<label>Ball <input type="number" min="0" max="100" v-model.number="store.ballPosition" class="w-16 border rounded px-1" /></label>
-			<label>Scrimmage <input type="number" min="0" max="100" v-model.number="store.lineOfScrimmage" class="w-16 border rounded px-1" /></label>
-			<label>Gain <input type="number" min="0" max="100" v-model.number="store.lineOfGain" class="w-16 border rounded px-1" /></label>
+			<label>Ball <input type="number" min="0" max="100" :value="Math.round(store.ballPosition)" @change="store.ballPosition = $event.target.valueAsNumber" class="w-16 border rounded px-1" /></label>
+			<label>Scrimmage <input type="number" min="0" max="100" :value="Math.round(store.lineOfScrimmage)" @change="store.lineOfScrimmage = $event.target.valueAsNumber" class="w-16 border rounded px-1" /></label>
+			<label>Gain <input type="number" min="0" max="100" :value="Math.round(store.lineOfGain)" @change="store.lineOfGain = $event.target.valueAsNumber" class="w-16 border rounded px-1" /></label>
+		</div>
+
+		<div class="flex flex-wrap items-center gap-1 mb-4 text-xs">
+			<span class="font-bold">Keyframes on act {{ store.timeline.activeAct }}:</span>
+			<button v-for="track in store.timeline.trackNames" :key="track"
+				class="px-2 h-5 rounded-full border"
+				:class="store.timeline.isKeyFrame(track) ? 'bg-amber-400 border-amber-400 text-white font-bold' : 'text-gray-400'"
+				:title="store.timeline.isKeyFrame(track) ? 'Click to delete this keyframe (value then holds from an earlier act)' : 'Holding value from an earlier act'"
+				@click="store.timeline.deleteKeyframe(track)">{{ track }}</button>
 		</div>
 
 		<div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
@@ -51,7 +62,7 @@
 			:centerGraphic="store.centerGraphic" :leftEndzoneGraphic="store.leftEndzoneGraphic"
 			:rightEndzoneGraphic="store.rightEndzoneGraphic" />
 
-		<p class="mt-2 text-sm text-gray-500">Drag the football or the blue (scrimmage) / yellow (gain) lines. Right-click the ball to switch direction.</p>
+		<p class="mt-2 text-sm text-gray-500">Drag the football or the blue (scrimmage) / yellow (gain) lines. Right-click the ball to switch direction. Edits become keyframes on the active act and hold on later acts until changed.</p>
 
 	</div>
 
