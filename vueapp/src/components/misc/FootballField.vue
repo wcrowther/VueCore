@@ -4,30 +4,32 @@
 	const props = defineProps({
 		orientation 		: { type: String, default: 'horizontal' },	// 'horizontal' | 'vertical'
 		visibleYards 		: { type: Number, default: 40 },			// vertical only: how much of the field length is shown
-		lineOfScrimmage 	: { type: Number, default: null },
-		lineOfGain 			: { type: Number, default: null },
 		centerGraphic 		: { type: String, default: '' },
 		leftEndzoneGraphic 	: { type: String, default: '' },
 		rightEndzoneGraphic : { type: String, default: '' },
 	})
 
-	const position 	= defineModel('position', { type: Number, default: 50 })		// yard 0-100 (nearest yard)
-	const direction = defineModel('direction', { type: Boolean, default: true })	// false = left, true = right
+	const ballPosition 		= defineModel('ballPosition', { type: Number, default: 50 })		// yard 0-100 (nearest yard)
+	const ballDirection 	= defineModel('ballDirection', { type: Boolean, default: true })	// false = left, true = right
+	const lineOfScrimmage 	= defineModel('lineOfScrimmage', { type: Number, default: null })	// yard 0-100, hidden if null
+	const lineOfGain 		= defineModel('lineOfGain', { type: Number, default: null })		// yard 0-100, hidden if null
 
 	const LENGTH = 120
 	const WIDTH  = 53.3
 	const EZ 	 = 10
 
 	const svgRef 	= useTemplateRef('svgRef')
-	const dragging 	= ref(false)
 	const vertical 	= computed(() => props.orientation === 'vertical')
 
 	const clampYard = (y) => Math.max(0, Math.min(100, Math.round(y)))
 	const toX 		= (yard) => yard + EZ
 
-	// Only used in vertical mode: window of field length centered on the ball
+	// Only used in vertical mode: window of field length centered on the ball.
+	// The window is frozen while dragging so the pointer-to-yard mapping stays stable.
+	const frozenStart = ref(null)
 	const visible 	= computed(() => Math.min(LENGTH, Math.max(20, props.visibleYards)))
-	const windowStart = computed(() => Math.max(0, Math.min(LENGTH - visible.value, toX(position.value) - visible.value / 2)))
+	const followBall 	= computed(() => Math.max(0, Math.min(LENGTH - visible.value, toX(ballPosition.value) - visible.value / 2)))
+	const windowStart 	= computed(() => frozenStart.value ?? followBall.value)
 
 	const viewBox = computed(() => vertical.value
 		? `0 ${windowStart.value} ${WIDTH} ${visible.value}`
@@ -54,26 +56,14 @@
 		return clampYard(x - EZ)
 	}
 
-	function startDrag(e)
-	{
-		if (e.button !== undefined && e.button !== 0) return
-		dragging.value = true
-		svgRef.value.setPointerCapture(e.pointerId)
-		position.value = pointerToYard(e)
-	}
+	const freeze 	= () => { frozenStart.value = followBall.value }
+	const unfreeze 	= () => { frozenStart.value = null }
 
-	function onMove(e)
-	{
-		if (dragging.value) position.value = pointerToYard(e)
-	}
+	const ball 		= useDraggable({ onDrag: (e) => ballPosition.value = pointerToYard(e), onStart: freeze, onEnd: unfreeze })
+	const scrimmage = useDraggable({ onDrag: (e) => lineOfScrimmage.value = pointerToYard(e), onStart: freeze, onEnd: unfreeze })
+	const gain 		= useDraggable({ onDrag: (e) => lineOfGain.value = pointerToYard(e), onStart: freeze, onEnd: unfreeze })
 
-	function endDrag(e)
-	{
-		dragging.value = false
-		svgRef.value?.releasePointerCapture?.(e.pointerId)
-	}
-
-	const toggleDirection = () => { direction.value = !direction.value }
+	const toggleDirection = () => { ballDirection.value = !ballDirection.value }
 
 </script>
 
@@ -81,8 +71,7 @@
 
 	<svg ref="svgRef" :viewBox="viewBox" class="block w-full h-auto select-none touch-none"
 		:class="vertical ? 'max-w-sm mx-auto' : ''"
-		preserveAspectRatio="xMidYMid meet"
-		@pointermove="onMove" @pointerup="endDrag" @pointercancel="endDrag">
+		preserveAspectRatio="xMidYMid meet">
 
 		<g :transform="fieldTransform">
 
@@ -107,7 +96,7 @@
 			<template v-if="rightImg">
 				<image :href="rightImg" :x="LENGTH - EZ / 2 - 4.5" :y="WIDTH / 2 - 20" width="9" height="40"
 					preserveAspectRatio="xMidYMid meet"
-					:transform="`rotate(90 ${LENGTH - EZ / 2} ${WIDTH / 2})${props.rightEndzoneGraphic ? '' : ''}`" />
+					:transform="`rotate(90 ${LENGTH - EZ / 2} ${WIDTH / 2})`" />
 			</template>
 			<text v-else :x="LENGTH - EZ / 2" :y="WIDTH / 2" fill="#fff" font-size="4" font-weight="bold" letter-spacing="0.6"
 				text-anchor="middle" dominant-baseline="central" :transform="`rotate(90 ${LENGTH - EZ / 2} ${WIDTH / 2})`">END ZONE</text>
@@ -137,21 +126,29 @@
 					dominant-baseline="central" :transform="`rotate(${vertical ? 90 : 180} ${toX(n.yard)} 5)`">{{ n.label }}</text>
 			</template>
 
-			<!-- line of scrimmage / line to gain -->
-			<line v-if="lineOfScrimmage !== null" :x1="toX(lineOfScrimmage)" y1="0" :x2="toX(lineOfScrimmage)" :y2="WIDTH"
-				stroke="#2196f3" stroke-width="0.6" />
-			<line v-if="lineOfGain !== null" :x1="toX(lineOfGain)" y1="0" :x2="toX(lineOfGain)" :y2="WIDTH"
-				stroke="#ffd600" stroke-width="0.6" />
+			<!-- line of scrimmage / line to gain: wide transparent stroke is the drag target -->
+			<g v-if="lineOfScrimmage !== null" :class="vertical ? 'cursor-row-resize' : 'cursor-col-resize'"
+				@pointerdown.prevent="scrimmage.start">
+				<line :x1="toX(lineOfScrimmage)" y1="0" :x2="toX(lineOfScrimmage)" :y2="WIDTH" stroke="#2196f3" stroke-width="0.6" />
+				<rect :x="toX(lineOfScrimmage) - 0.9" y="0" width="1.8" height="2.4" fill="#2196f3" />
+				<line :x1="toX(lineOfScrimmage)" y1="0" :x2="toX(lineOfScrimmage)" :y2="WIDTH" stroke="transparent" stroke-width="3" />
+			</g>
+			<g v-if="lineOfGain !== null" :class="vertical ? 'cursor-row-resize' : 'cursor-col-resize'"
+				@pointerdown.prevent="gain.start">
+				<line :x1="toX(lineOfGain)" y1="0" :x2="toX(lineOfGain)" :y2="WIDTH" stroke="#ffd600" stroke-width="0.6" />
+				<rect :x="toX(lineOfGain) - 0.9" :y="WIDTH - 2.4" width="1.8" height="2.4" fill="#ffd600" />
+				<line :x1="toX(lineOfGain)" y1="0" :x2="toX(lineOfGain)" :y2="WIDTH" stroke="transparent" stroke-width="3" />
+			</g>
 
 			<!-- draggable ball: right click flips direction -->
-			<g :transform="`translate(${toX(position)} ${WIDTH / 2})`" class="cursor-grab"
-				:class="{ 'cursor-grabbing': dragging }"
-				@pointerdown.prevent="startDrag" @contextmenu.prevent="toggleDirection">
+			<g :transform="`translate(${toX(ballPosition)} ${WIDTH / 2})`" class="cursor-grab"
+				:class="{ 'cursor-grabbing': ball.dragging.value }"
+				@pointerdown.prevent="ball.start" @contextmenu.prevent="toggleDirection">
 				<circle r="3.5" fill="rgba(255,255,255,0.01)" />
 				<g :transform="vertical ? 'rotate(-90)' : ''">
-					<text :transform="direction ? '' : 'scale(-1 1)'" font-size="5" text-anchor="middle"
+					<text :transform="ballDirection ? 'rotate(45)' : 'scale(-1 1) rotate(45)'" font-size="5" text-anchor="middle"
 						dominant-baseline="central">🏈</text>
-					<path :d="direction ? 'M2.5 -3.8 L5.5 -3.8 M4.3 -4.8 L5.5 -3.8 L4.3 -2.8'
+					<path :d="ballDirection ? 'M2.5 -3.8 L5.5 -3.8 M4.3 -4.8 L5.5 -3.8 L4.3 -2.8'
 						: 'M-2.5 -3.8 L-5.5 -3.8 M-4.3 -4.8 L-5.5 -3.8 L-4.3 -2.8'"
 						stroke="#fff" stroke-width="0.4" fill="none" stroke-linecap="round" />
 				</g>
@@ -165,6 +162,6 @@
 
 <!-- Usage:
 
-	<FootballField v-model:position="pos" v-model:direction="right" :lineOfScrimmage="40" :lineOfGain="50"
+	<FootballField v-model:ballPosition="pos" v-model:ballDirection="right" v-model:lineOfScrimmage="los" v-model:lineOfGain="gain"
 		orientation="horizontal" centerGraphic="/images/logo.png" leftEndzoneGraphic="/images/team.png" />
 -->

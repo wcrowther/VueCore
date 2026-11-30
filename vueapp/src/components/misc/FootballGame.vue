@@ -1,15 +1,13 @@
 <script setup>
 
-	const position 		= ref(50)
-	const direction 	= ref(true)
-	const vertical 		= ref(false)
-	const scrimmage 	= ref(50)
-	const gain 			= ref(60)
-	const centerGraphic = ref('')
-	const leftGraphic 	= ref('')
-	const rightGraphic 	= ref('')
+	const store = useFootballStore()
 
-	const setScrimmage = () => { scrimmage.value = position.value; gain.value = Math.max(0, Math.min(100, position.value + (direction.value ? 10 : -10))) }
+	const vertical = computed({
+		get: () => store.orientation === 'vertical',
+		set: (v) => store.orientation = v ? 'vertical' : 'horizontal'
+	})
+
+	const btn = 'px-4 h-7 rounded-full font-bold text-gray-500 bg-gray-200 hover:bg-gray-300'
 
 </script>
 
@@ -17,34 +15,43 @@
 
 	<div class="w-full">
 
-		<div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
-
-			<button class="px-4 h-7 rounded-full font-bold text-gray-500 bg-gray-200 hover:bg-gray-300"
-				@click="vertical = !vertical">{{ vertical ? 'Vertical' : 'Horizontal' }}</button>
-
-			<button class="px-4 h-7 rounded-full font-bold text-gray-500 bg-gray-200 hover:bg-gray-300"
-				@click="direction = !direction">Direction: {{ direction ? 'Right' : 'Left' }}</button>
-
-			<button class="px-4 h-7 rounded-full font-bold text-gray-500 bg-gray-200 hover:bg-gray-300"
-				@click="setScrimmage">Set scrimmage at ball</button>
-
-			<label>Ball <input type="number" min="0" max="100" v-model.number="position" class="w-16 border rounded px-1" /></label>
-			<label>Scrimmage <input type="number" min="0" max="100" v-model.number="scrimmage" class="w-16 border rounded px-1" /></label>
-			<label>Gain <input type="number" min="0" max="100" v-model.number="gain" class="w-16 border rounded px-1" /></label>
+		<div class="flex flex-wrap items-center gap-x-6 gap-y-1 mb-3 text-sm font-bold">
+			<span>{{ store.homeTeam }} {{ store.homeScore }}</span>
+			<span>{{ store.awayTeam }} {{ store.awayScore }}</span>
+			<span>Q{{ store.quarter }} {{ store.clock }}</span>
+			<span>{{ store.downText }}</span>
 		</div>
 
 		<div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
-			<label>Center <input v-model="centerGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
-			<label>Left EZ <input v-model="leftGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
-			<label>Right EZ <input v-model="rightGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
+
+			<button :class="btn" @click="vertical = !vertical">{{ vertical ? 'Vertical' : 'Horizontal' }}</button>
+
+			<button :class="btn" @click="store.ballDirection = !store.ballDirection">
+				Direction: {{ store.ballDirection ? 'Right' : 'Left' }}
+			</button>
+
+			<button :class="btn" @click="store.setLineOfScrimmage(store.ballPosition)">Set scrimmage at ball</button>
+			<button :class="btn" @click="store.nextDown()">Next down</button>
+			<button :class="btn" @click="store.resetGame()">Reset</button>
+
+			<label>Ball <input type="number" min="0" max="100" v-model.number="store.ballPosition" class="w-16 border rounded px-1" /></label>
+			<label>Scrimmage <input type="number" min="0" max="100" v-model.number="store.lineOfScrimmage" class="w-16 border rounded px-1" /></label>
+			<label>Gain <input type="number" min="0" max="100" v-model.number="store.lineOfGain" class="w-16 border rounded px-1" /></label>
 		</div>
 
-		<FootballField v-model:position="position" v-model:direction="direction"
-			:orientation="vertical ? 'vertical' : 'horizontal'"
-			:lineOfScrimmage="scrimmage" :lineOfGain="gain"
-			:centerGraphic="centerGraphic" :leftEndzoneGraphic="leftGraphic" :rightEndzoneGraphic="rightGraphic" />
+		<div class="flex flex-wrap items-center gap-3 mb-4 text-sm">
+			<label>Center <input v-model="store.centerGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
+			<label>Left EZ <input v-model="store.leftEndzoneGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
+			<label>Right EZ <input v-model="store.rightEndzoneGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
+		</div>
 
-		<p class="mt-2 text-sm text-gray-500">Drag the football to move it. Right-click it to switch direction.</p>
+		<FootballField v-model:ballPosition="store.ballPosition" v-model:ballDirection="store.ballDirection"
+			v-model:lineOfScrimmage="store.lineOfScrimmage" v-model:lineOfGain="store.lineOfGain"
+			:orientation="store.orientation" :visibleYards="store.visibleYards"
+			:centerGraphic="store.centerGraphic" :leftEndzoneGraphic="store.leftEndzoneGraphic"
+			:rightEndzoneGraphic="store.rightEndzoneGraphic" />
+
+		<p class="mt-2 text-sm text-gray-500">Drag the football or the blue (scrimmage) / yellow (gain) lines. Right-click the ball to switch direction.</p>
 
 	</div>
 
