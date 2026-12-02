@@ -176,9 +176,10 @@
 				<g :transform="vertical ? 'rotate(-90)' : ''">
 					<text :transform="ballDirection ? 'rotate(45)' : 'scale(-1 1) rotate(45)'" font-size="5" text-anchor="middle"
 						dominant-baseline="central">🏈</text>
-					<polygon :points="ballDirection ? '0,-2.5 0,2.5 5,0' : '0,-2.5 0,2.5 -5,0'"
-						fill="#fff" stroke="#333" stroke-width="0.2" stroke-linejoin="round" />
 				</g>
+				<!-- direction pointer: drawn in field coordinates, base on the ball line, top edge touching the bottom of the football -->
+				<polygon :points="ballDirection ? '0,2.5 0,5.5 5,4' : '0,2.5 0,5.5 -5,4'"
+					fill="#fff" stroke="#fff" stroke-width="0.2" stroke-linejoin="round" opacity="0.6" />
 			</g>
 
 		</g>
