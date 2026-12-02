@@ -7,6 +7,22 @@
 		set: (v) => store.orientation = v ? 'vertical' : 'horizontal'
 	})
 
+	const infoKeys = ['ballPosition', 'ballDirection', 'lineOfScrimmage', 'lineOfGain']
+
+	// Only changed fields are written, so unchanged tracks don't get a keyframe on the active act
+	const gameInfo = computed({
+		get: () => Object.fromEntries(infoKeys.map(k => [k, store[k]])),
+		set: (v) => infoKeys.forEach(k => { if (v[k] !== store[k]) store[k] = v[k] })
+	})
+
+	const gameSetup = computed(() => ({
+		orientation 		: store.orientation,
+		visibleYards 		: store.visibleYards,
+		centerGraphic 		: store.centerGraphic,
+		leftEndzoneGraphic 	: store.leftEndzoneGraphic,
+		rightEndzoneGraphic : store.rightEndzoneGraphic,
+	}))
+
 	const btn = 'px-4 h-7 rounded-full font-bold text-gray-500 bg-gray-200 hover:bg-gray-300'
 
 </script>
@@ -56,11 +72,7 @@
 			<label>Right EZ <input v-model="store.rightEndzoneGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
 		</div>
 
-		<FootballField v-model:ballPosition="store.ballPosition" v-model:ballDirection="store.ballDirection"
-			v-model:lineOfScrimmage="store.lineOfScrimmage" v-model:lineOfGain="store.lineOfGain"
-			:orientation="store.orientation" :visibleYards="store.visibleYards"
-			:centerGraphic="store.centerGraphic" :leftEndzoneGraphic="store.leftEndzoneGraphic"
-			:rightEndzoneGraphic="store.rightEndzoneGraphic" />
+		<FootballField v-model:gameInfo="gameInfo" :gameSetup="gameSetup" />
 
 		<p class="mt-2 text-sm text-gray-500">Drag the football or the blue (scrimmage) / yellow (gain) lines. Right-click the ball to switch direction. Edits become keyframes on the active act and hold on later acts until changed.</p>
 

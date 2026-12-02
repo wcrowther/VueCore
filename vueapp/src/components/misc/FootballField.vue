@@ -1,25 +1,50 @@
 <script setup>
 
 	// Field coordinates: x = 0..120 along the length (0-10 left end zone, 10-110 field, 110-120 right end zone), y = 0..53.3 across
+	const setupDefaults = {
+		orientation 		: 'horizontal',	// 'horizontal' | 'vertical'
+		visibleYards 		: 40,			// vertical only: how much of the field length is shown
+		centerGraphic 		: '',
+		leftEndzoneGraphic 	: '',
+		rightEndzoneGraphic : '',
+	}
+
+	const infoDefaults = {
+		ballPosition 	: 50,		// yard 0-100 (nearest yard)
+		ballDirection 	: true,		// false = left, true = right
+		lineOfScrimmage : null,		// yard 0-100, hidden if null
+		lineOfGain 		: null,		// yard 0-100, hidden if null
+	}
+
 	const props = defineProps({
-		orientation 		: { type: String, default: 'horizontal' },	// 'horizontal' | 'vertical'
-		visibleYards 		: { type: Number, default: 40 },			// vertical only: how much of the field length is shown
-		centerGraphic 		: { type: String, default: '' },
-		leftEndzoneGraphic 	: { type: String, default: '' },
-		rightEndzoneGraphic : { type: String, default: '' },
+		gameSetup : { type: Object, default: () => ({}) },	// partial overrides of setupDefaults
 	})
 
-	const ballPosition 		= defineModel('ballPosition', { type: Number, default: 50 })		// yard 0-100 (nearest yard)
-	const ballDirection 	= defineModel('ballDirection', { type: Boolean, default: true })	// false = left, true = right
-	const lineOfScrimmage 	= defineModel('lineOfScrimmage', { type: Number, default: null })	// yard 0-100, hidden if null
-	const lineOfGain 		= defineModel('lineOfGain', { type: Number, default: null })		// yard 0-100, hidden if null
+	const gameInfo = defineModel('gameInfo', { type: Object, default: () => ({}) })	// partial overrides of infoDefaults
+
+	const setup = computed(() => ({ ...setupDefaults, ...props.gameSetup }))
+	const info 	= computed(() => ({ ...infoDefaults, ...gameInfo.value }))
+
+	const infoField = (key) => computed({
+		get: () => info.value[key],
+		set: (v) => { gameInfo.value = { ...info.value, [key]: v } }
+	})
+
+	const ballPosition 		= infoField('ballPosition')
+	const ballDirection 	= infoField('ballDirection')
+	const lineOfScrimmage 	= infoField('lineOfScrimmage')
+	const lineOfGain 		= infoField('lineOfGain')
+
+	const centerGraphic 		= computed(() => setup.value.centerGraphic)
+	const leftEndzoneGraphic 	= computed(() => setup.value.leftEndzoneGraphic)
+	const rightEndzoneGraphic 	= computed(() => setup.value.rightEndzoneGraphic)
 
 	const LENGTH = 120
 	const WIDTH  = 53.3
 	const EZ 	 = 10
 
 	const svgRef 	= useTemplateRef('svgRef')
-	const vertical 	= computed(() => props.orientation === 'vertical')
+	const vertical 	= computed(() => setup.value.orientation === 'vertical')
 
 	const clampYard = (y) => Math.max(0, Math.min(100, Math.round(y)))
 	const toX 		= (yard) => yard + EZ
@@ -27,7 +52,7 @@
 	// Only used in vertical mode: window of field length centered on the ball.
 	// The window is frozen while dragging so the pointer-to-yard mapping stays stable.
 	const frozenStart = ref(null)
-	const visible 	= computed(() => Math.min(LENGTH, Math.max(20, props.visibleYards)))
+	const visible 	= computed(() => Math.min(LENGTH, Math.max(20, setup.value.visibleYards)))
 	const followBall 	= computed(() => Math.max(0, Math.min(LENGTH - visible.value, toX(ballPosition.value) - visible.value / 2)))
 	const windowStart 	= computed(() => frozenStart.value ?? followBall.value)
 
@@ -43,8 +68,8 @@
 	const hashYards = Array.from({ length: 101 }, (_, i) => i).filter(i => i % 5 !== 0)
 	const numbers 	= [10, 20, 30, 40, 50, 60, 70, 80, 90].map(y => ({ yard: y, label: y <= 50 ? y : 100 - y }))
 
-	const leftImg 	= computed(() => props.leftEndzoneGraphic || props.rightEndzoneGraphic)
-	const rightImg 	= computed(() => props.rightEndzoneGraphic || props.leftEndzoneGraphic)
+	const leftImg 	= 	computed(() => leftEndzoneGraphic.value || rightEndzoneGraphic.value)
+		const rightImg 	= computed(() => rightEndzoneGraphic.value || leftEndzoneGraphic.value)
 
 	function pointerToYard(e)
 	{
@@ -161,6 +186,8 @@
 
 <!-- Usage:
 
-	<FootballField v-model:ballPosition="pos" v-model:ballDirection="right" v-model:lineOfScrimmage="los" v-model:lineOfGain="gain"
-		orientation="horizontal" centerGraphic="/images/logo.png" leftEndzoneGraphic="/images/team.png" />
+	<FootballField v-model:gameInfo="info" :gameSetup="setup" />
+
+	info  = { ballPosition: 25, ballDirection: true, lineOfScrimmage: 25, lineOfGain: 35 }
+	setup = { orientation: 'horizontal', visibleYards: 40, centerGraphic: '/images/logo.png', leftEndzoneGraphic: '/images/team.png' }
 -->
