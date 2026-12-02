@@ -43,6 +43,9 @@
 	const WIDTH  = 53.3
 	const EZ 	 = 10
 
+	// Gap between yard-number digits. text-anchor includes the trailing gap, so dx of half of it re-centers the text.
+	const NUM_SPACING = 1.2
+
 	const svgRef 	= useTemplateRef('svgRef')
 	const vertical 	= computed(() => setup.value.orientation === 'vertical')
 
@@ -145,9 +148,9 @@
 
 			<!-- yard numbers (top set reads from the near sideline, bottom set upside down) -->
 			<template v-for="n in numbers" :key="'n' + n.yard">
-				<text :x="toX(n.yard)" :y="WIDTH - 5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle" letter-spacing="1.2"
+				<text :x="toX(n.yard)" :y="WIDTH - 5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle" :letter-spacing="NUM_SPACING" :dx="NUM_SPACING / 2"
 					dominant-baseline="central" :transform="textRotate(toX(n.yard), WIDTH - 5)">{{ n.label }}</text>
-				<text :x="toX(n.yard)" y="5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle" letter-spacing="1.2"
+				<text :x="toX(n.yard)" y="5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle" :letter-spacing="NUM_SPACING" :dx="NUM_SPACING / 2"
 					dominant-baseline="central" :transform="`rotate(${vertical ? 90 : 180} ${toX(n.yard)} 5)`">{{ n.label }}</text>
 			</template>
 
