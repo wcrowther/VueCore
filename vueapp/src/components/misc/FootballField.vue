@@ -181,7 +181,7 @@
 						dominant-baseline="central">🏈</text>
 				</g>
 				<!-- direction pointer: drawn in field coordinates, base on the ball line, top edge touching the bottom of the football -->
-				<polygon :points="ballDirection ? '0,2.5 0,5.5 5,4' : '0,2.5 0,5.5 -5,4'"
+				<polygon :points="ballDirection ? '0,2.5 0,5.5 3,4' : '0,2.5 0,5.5 -3,4'"
 					fill="#fff" stroke="#fff" stroke-width="0.2" stroke-linejoin="round" opacity="0.6" />
 			</g>
 
