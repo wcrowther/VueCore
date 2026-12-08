@@ -18,6 +18,7 @@
 	const gameSetup = computed(() => ({
 		orientation 		: store.orientation,
 		visibleYards 		: store.visibleYards,
+		lineWidth 			: store.lineWidth,
 		centerGraphic 		: store.centerGraphic,
 		leftEndzoneGraphic 	: store.leftEndzoneGraphic,
 		rightEndzoneGraphic : store.rightEndzoneGraphic,
@@ -70,6 +71,7 @@
 			<label>Center <input v-model="store.centerGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
 			<label>Left EZ <input v-model="store.leftEndzoneGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
 			<label>Right EZ <input v-model="store.rightEndzoneGraphic" placeholder="image url" class="w-40 border rounded px-1" /></label>
+			<label>Line width <input type="number" min="0.1" max="3" step="0.1" v-model.number="store.lineWidth" class="w-16 border rounded px-1" /></label>
 		</div>
 
 		<FootballField v-model:gameInfo="gameInfo" :gameSetup="gameSetup" />

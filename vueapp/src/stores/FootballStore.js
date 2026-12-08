@@ -67,6 +67,7 @@ export const useFootballStore = defineStore('FootballStore', () =>
 	// View settings (not on the timeline)
 	const orientation 			= ref('horizontal')		// 'horizontal' | 'vertical'
 	const visibleYards 			= ref(40)				// vertical only
+	const lineWidth 			= ref(0.6)				// ball / scrimmage / gain line width
 	const centerGraphic 		= ref('')
 	const leftEndzoneGraphic 	= ref('')
 	const rightEndzoneGraphic 	= ref('')
@@ -114,7 +115,7 @@ export const useFootballStore = defineStore('FootballStore', () =>
 		timeline,
 		orientation,
 		visibleYards,
-		ballPosition,
+		lineWidth,
 		ballDirection,
 		lineOfScrimmage,
 		lineOfGain,

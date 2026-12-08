@@ -4,6 +4,7 @@
 	const setupDefaults = {
 		orientation 		: 'horizontal',	// 'horizontal' | 'vertical'
 		visibleYards 		: 40,			// vertical only: how much of the field length is shown
+		lineWidth 			: 0.6,			// width of the ball, scrimmage and gain lines (field units)
 		centerGraphic 		: '',
 		leftEndzoneGraphic 	: '',
 		rightEndzoneGraphic : '',
@@ -38,6 +39,7 @@
 	const centerGraphic 		= computed(() => setup.value.centerGraphic)
 	const leftEndzoneGraphic 	= computed(() => setup.value.leftEndzoneGraphic)
 	const rightEndzoneGraphic 	= computed(() => setup.value.rightEndzoneGraphic)
+	const lw 					= computed(() => setup.value.lineWidth)
 
 	const LENGTH = 120
 	const WIDTH  = 53.3
@@ -157,19 +159,19 @@
 			<!-- line of scrimmage / line to gain: wide transparent stroke is the drag target -->
 			<g v-if="lineOfScrimmage !== null" opacity="0.6" :class="vertical ? 'cursor-row-resize' : 'cursor-col-resize'"
 				@pointerdown.prevent="scrimmage.start">
-				<line :x1="toX(lineOfScrimmage)" y1="0" :x2="toX(lineOfScrimmage)" :y2="WIDTH" stroke="#2196f3" stroke-width="0.6" />
+				<line :x1="toX(lineOfScrimmage)" y1="0" :x2="toX(lineOfScrimmage)" :y2="WIDTH" stroke="#2196f3" :stroke-width="lw" />
 				<rect :x="toX(lineOfScrimmage) - 0.9" y="0" width="1.8" height="2.4" fill="#2196f3" />
 				<line :x1="toX(lineOfScrimmage)" y1="0" :x2="toX(lineOfScrimmage)" :y2="WIDTH" stroke="transparent" stroke-width="3" />
 			</g>
 			<g v-if="lineOfGain !== null" opacity="0.6" :class="vertical ? 'cursor-row-resize' : 'cursor-col-resize'"
 				@pointerdown.prevent="gain.start">
-				<line :x1="toX(lineOfGain)" y1="0" :x2="toX(lineOfGain)" :y2="WIDTH" stroke="#ffd600" stroke-width="0.6" />
+				<line :x1="toX(lineOfGain)" y1="0" :x2="toX(lineOfGain)" :y2="WIDTH" stroke="#ffd600" :stroke-width="lw" />
 				<rect :x="toX(lineOfGain) - 0.9" :y="WIDTH - 2.4" width="1.8" height="2.4" fill="#ffd600" />
 				<line :x1="toX(lineOfGain)" y1="0" :x2="toX(lineOfGain)" :y2="WIDTH" stroke="transparent" stroke-width="3" />
 			</g>
 
 			<!-- ball position line (drawn under the ball and pointer) -->
-			<line :x1="toX(ballPosition)" y1="0" :x2="toX(ballPosition)" :y2="WIDTH" stroke="#9e9e9e" stroke-width="0.6" opacity="0.6" pointer-events="none" />
+			<line :x1="toX(ballPosition)" y1="0" :x2="toX(ballPosition)" :y2="WIDTH" stroke="#9e9e9e" :stroke-width="lw" opacity="0.6" pointer-events="none" />
 
 			<!-- draggable ball: right click flips direction -->
 			<g :transform="`translate(${toX(ballPosition)} ${WIDTH / 2})`" class="cursor-grab"
@@ -180,9 +182,9 @@
 					<text :transform="ballDirection ? 'rotate(45)' : 'scale(-1 1) rotate(45)'" font-size="5" text-anchor="middle"
 						dominant-baseline="central">🏈</text>
 				</g>
-				<!-- direction pointer: drawn in field coordinates, base on the ball line, top edge touching the bottom of the football -->
-				<polygon :points="ballDirection ? '0,2.5 0,5.5 3,4' : '0,2.5 0,5.5 -3,4'"
-					fill="#fff" stroke="#fff" stroke-width="0.2" stroke-linejoin="round" opacity="0.6" />
+				<!-- direction pointer: sits beside the ball line (offset by half the line width), top edge touching the bottom of the football -->
+				<polygon :points="ballDirection ? `${lw / 2},2.5 ${lw / 2},4.5 ${lw / 2 + 2.5},3.5` : `${-lw / 2},2.5 ${-lw / 2},4.5 ${-lw / 2 - 2.5},3.5`"
+					fill="#9e9e9e" opacity="0.6" />
 			</g>
 
 		</g>
