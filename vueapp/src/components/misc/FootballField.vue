@@ -155,18 +155,21 @@
 			</template>
 
 			<!-- line of scrimmage / line to gain: wide transparent stroke is the drag target -->
-			<g v-if="lineOfScrimmage !== null" :class="vertical ? 'cursor-row-resize' : 'cursor-col-resize'"
+			<g v-if="lineOfScrimmage !== null" opacity="0.6" :class="vertical ? 'cursor-row-resize' : 'cursor-col-resize'"
 				@pointerdown.prevent="scrimmage.start">
 				<line :x1="toX(lineOfScrimmage)" y1="0" :x2="toX(lineOfScrimmage)" :y2="WIDTH" stroke="#2196f3" stroke-width="0.6" />
 				<rect :x="toX(lineOfScrimmage) - 0.9" y="0" width="1.8" height="2.4" fill="#2196f3" />
 				<line :x1="toX(lineOfScrimmage)" y1="0" :x2="toX(lineOfScrimmage)" :y2="WIDTH" stroke="transparent" stroke-width="3" />
 			</g>
-			<g v-if="lineOfGain !== null" :class="vertical ? 'cursor-row-resize' : 'cursor-col-resize'"
+			<g v-if="lineOfGain !== null" opacity="0.6" :class="vertical ? 'cursor-row-resize' : 'cursor-col-resize'"
 				@pointerdown.prevent="gain.start">
 				<line :x1="toX(lineOfGain)" y1="0" :x2="toX(lineOfGain)" :y2="WIDTH" stroke="#ffd600" stroke-width="0.6" />
 				<rect :x="toX(lineOfGain) - 0.9" :y="WIDTH - 2.4" width="1.8" height="2.4" fill="#ffd600" />
 				<line :x1="toX(lineOfGain)" y1="0" :x2="toX(lineOfGain)" :y2="WIDTH" stroke="transparent" stroke-width="3" />
 			</g>
+
+			<!-- ball position line (drawn under the ball and pointer) -->
+			<line :x1="toX(ballPosition)" y1="0" :x2="toX(ballPosition)" :y2="WIDTH" stroke="#9e9e9e" stroke-width="0.6" opacity="0.6" pointer-events="none" />
 
 			<!-- draggable ball: right click flips direction -->
 			<g :transform="`translate(${toX(ballPosition)} ${WIDTH / 2})`" class="cursor-grab"
