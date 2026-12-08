@@ -116,7 +116,7 @@ export const useFootballStore = defineStore('FootballStore', () =>
 		orientation,
 		visibleYards,
 		lineWidth,
-		ballDirection,
+		ballPosition,		ballDirection,
 		lineOfScrimmage,
 		lineOfGain,
 		centerGraphic,
