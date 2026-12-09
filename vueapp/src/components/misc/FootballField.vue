@@ -67,7 +67,6 @@
 
 	// Maps field coords into the screen: vertical rotates the field so x runs top-to-bottom
 	const fieldTransform = computed(() => vertical.value ? `translate(${WIDTH} 0) rotate(90)` : '')
-	const textRotate = (cx, cy) => vertical.value ? `rotate(-90 ${cx} ${cy})` : ''
 
 	const yardLines = Array.from({ length: 21 }, (_, i) => i * 5)	// 0..100 every 5 yards
 	const hashYards = Array.from({ length: 101 }, (_, i) => i).filter(i => i % 5 !== 0)
@@ -151,9 +150,9 @@
 			<!-- yard numbers (top set reads from the near sideline, bottom set upside down) -->
 			<template v-for="n in numbers" :key="'n' + n.yard">
 				<text :x="toX(n.yard)" :y="WIDTH - 5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle" :letter-spacing="NUM_SPACING" :dx="NUM_SPACING / 2"
-					dominant-baseline="central" :transform="textRotate(toX(n.yard), WIDTH - 5)">{{ n.label }}</text>
+					dominant-baseline="central">{{ n.label }}</text>
 				<text :x="toX(n.yard)" y="5" fill="#fff" font-size="3.2" font-weight="bold" text-anchor="middle" :letter-spacing="NUM_SPACING" :dx="NUM_SPACING / 2"
-					dominant-baseline="central" :transform="`rotate(${vertical ? 90 : 180} ${toX(n.yard)} 5)`">{{ n.label }}</text>
+					dominant-baseline="central" :transform="`rotate(180 ${toX(n.yard)} 5)`">{{ n.label }}</text>
 			</template>
 
 			<!-- line of scrimmage / line to gain: wide transparent stroke is the drag target -->
@@ -178,7 +177,7 @@
 				:class="{ 'cursor-grabbing': ball.dragging.value }"
 				@pointerdown.prevent="ball.start" @contextmenu.prevent="toggleDirection">
 				<circle r="3.5" fill="rgba(255,255,255,0.01)" />
-				<g :transform="vertical ? 'rotate(-90)' : ''">
+				<g>
 					<text :transform="ballDirection ? 'rotate(45)' : 'scale(-1 1) rotate(45)'" font-size="5" text-anchor="middle"
 						dominant-baseline="central">🏈</text>
 				</g>
