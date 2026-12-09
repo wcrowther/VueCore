@@ -4,7 +4,7 @@
 	const setupDefaults = {
 		orientation 		: 'horizontal',	// 'horizontal' | 'vertical'
 		visibleYards 		: 40,			// vertical only: how much of the field length is shown
-		lineWidth 			: 0.6,			// width of the ball, scrimmage and gain lines (field units)
+		lineWidth 			: 0.3,			// width of the ball, scrimmage and gain lines (field units)
 		centerGraphic 		: '',
 		leftEndzoneGraphic 	: '',
 		rightEndzoneGraphic : '',
@@ -56,8 +56,8 @@
 
 	// Only used in vertical mode: window of field length centered on the ball.
 	// The window is frozen while dragging so the pointer-to-yard mapping stays stable.
-	const frozenStart = ref(null)
-	const visible 	= computed(() => Math.min(LENGTH, Math.max(20, setup.value.visibleYards)))
+	const frozenStart 	= ref(null)
+	const visible 		= computed(() => Math.min(LENGTH, Math.max(20, setup.value.visibleYards)))
 	const followBall 	= computed(() => Math.max(0, Math.min(LENGTH - visible.value, toX(ballPosition.value) - visible.value / 2)))
 	const windowStart 	= computed(() => frozenStart.value ?? followBall.value)
 
@@ -72,8 +72,8 @@
 	const hashYards = Array.from({ length: 101 }, (_, i) => i).filter(i => i % 5 !== 0)
 	const numbers 	= [10, 20, 30, 40, 50, 60, 70, 80, 90].map(y => ({ yard: y, label: y <= 50 ? y : 100 - y }))
 
-	const leftImg 	= 	computed(() => leftEndzoneGraphic.value || rightEndzoneGraphic.value)
-		const rightImg 	= computed(() => rightEndzoneGraphic.value || leftEndzoneGraphic.value)
+	const leftImg 	= computed(() => leftEndzoneGraphic.value  || rightEndzoneGraphic.value)
+	const rightImg 	= computed(() => rightEndzoneGraphic.value || leftEndzoneGraphic.value)
 
 	function pointerToYard(e)
 	{
@@ -119,16 +119,18 @@
 				<image :href="leftImg" :x="EZ / 2 - 4.5" :y="WIDTH / 2 - 20" width="9" height="40"
 					preserveAspectRatio="xMidYMid meet" :transform="`rotate(-90 ${EZ / 2} ${WIDTH / 2})`" />
 			</template>
-			<text v-else :x="EZ / 2" :y="WIDTH / 2" fill="#fff" font-size="4" font-weight="bold" letter-spacing="0.6"
-				text-anchor="middle" dominant-baseline="central" :transform="`rotate(-90 ${EZ / 2} ${WIDTH / 2})`">END ZONE</text>
+			<text v-else :x="EZ / 2" :y="WIDTH / 2" fill="#fff" font-size="4" 
+				font-weight="bold" letter-spacing="0.6" opacity="0.7" text-anchor="middle" 
+				dominant-baseline="central" :transform="`rotate(-90 ${EZ / 2} ${WIDTH / 2})`">END ZONE</text>
 
 			<template v-if="rightImg">
 				<image :href="rightImg" :x="LENGTH - EZ / 2 - 4.5" :y="WIDTH / 2 - 20" width="9" height="40"
 					preserveAspectRatio="xMidYMid meet"
 					:transform="`rotate(90 ${LENGTH - EZ / 2} ${WIDTH / 2})`" />
 			</template>
-			<text v-else :x="LENGTH - EZ / 2" :y="WIDTH / 2" fill="#fff" font-size="4" font-weight="bold" letter-spacing="0.6"
-				text-anchor="middle" dominant-baseline="central" :transform="`rotate(90 ${LENGTH - EZ / 2} ${WIDTH / 2})`">END ZONE</text>
+			<text v-else :x="LENGTH - EZ / 2" :y="WIDTH / 2" fill="#fff" font-size="4" 
+				font-weight="bold" letter-spacing="0.6" opacity="0.7" text-anchor="middle" 
+				dominant-baseline="central" :transform="`rotate(90 ${LENGTH - EZ / 2} ${WIDTH / 2})`">END ZONE</text>
 
 			<!-- center graphic -->
 			<image v-if="centerGraphic" :href="centerGraphic" :x="LENGTH / 2 - 8" :y="WIDTH / 2 - 8" width="16" height="16"
@@ -137,14 +139,14 @@
 
 			<!-- yard lines -->
 			<line v-for="y in yardLines" :key="'yl' + y" :x1="toX(y)" y1="0" :x2="toX(y)" :y2="WIDTH"
-				stroke="#fff" :stroke-width="y === 0 || y === 100 ? 0.5 : 0.25" />
+				stroke="#fff" opacity="0.6" :stroke-width="y === 0 || y === 100 ? 0.5 : 0.25" />
 
 			<!-- hash marks every yard -->
 			<template v-for="y in hashYards" :key="'h' + y">
-				<line :x1="toX(y)" y1="0" :x2="toX(y)" y2="1" stroke="#fff" stroke-width="0.15" />
-				<line :x1="toX(y)" :y1="WIDTH - 1" :x2="toX(y)" :y2="WIDTH" stroke="#fff" stroke-width="0.15" />
-				<line :x1="toX(y)" :y1="WIDTH / 2 - 11.2" :x2="toX(y)" :y2="WIDTH / 2 - 10.2" stroke="#fff" stroke-width="0.15" />
-				<line :x1="toX(y)" :y1="WIDTH / 2 + 10.2" :x2="toX(y)" :y2="WIDTH / 2 + 11.2" stroke="#fff" stroke-width="0.15" />
+				<line :x1="toX(y)" opacity="0.6" y1="0" :x2="toX(y)" y2="1" stroke="#fff" stroke-width="0.15" />
+				<line :x1="toX(y)" opacity="0.6" :y1="WIDTH - 1" :x2="toX(y)" :y2="WIDTH" stroke="#fff" stroke-width="0.15" />
+				<line :x1="toX(y)" opacity="0.6" :y1="WIDTH / 2 - 11.2" :x2="toX(y)" :y2="WIDTH / 2 - 10.2" stroke="#fff" stroke-width="0.15" />
+				<line :x1="toX(y)" opacity="0.6" :y1="WIDTH / 2 + 10.2" :x2="toX(y)" :y2="WIDTH / 2 + 11.2" stroke="#fff" stroke-width="0.15" />
 			</template>
 
 			<!-- yard numbers (top set reads from the near sideline, bottom set upside down) -->
@@ -178,7 +180,7 @@
 				@pointerdown.prevent="ball.start" @contextmenu.prevent="toggleDirection">
 				<circle r="3.5" fill="rgba(255,255,255,0.01)" />
 				<g>
-					<text :transform="ballDirection ? 'rotate(45)' : 'scale(-1 1) rotate(45)'" font-size="5" text-anchor="middle"
+					<text :transform="ballDirection ? 'rotate(45)' : 'scale(-1 1) rotate(45)'" font-size="4" text-anchor="middle"
 						dominant-baseline="central">🏈</text>
 				</g>
 				<!-- direction pointer: sits beside the ball line (offset by half the line width), top edge touching the bottom of the football -->

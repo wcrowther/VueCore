@@ -29,7 +29,7 @@ declare global {
   const SearchModel: typeof import('../models/PagerModel.js')['SearchModel']
   const SetHtmlHeadBody: typeof import('../composables/SetHtmlHeadBody.js')['SetHtmlHeadBody']
   const ShowSideButtonInSubNav: typeof import('../composables/ShowSideButtonInSubNav.js')['ShowSideButtonInSubNav']
-  const UseScrollLock: typeof import('../composables/UseScrollLock.js')['UseScrollLock']
+  const UseScrollLock: typeof import('../composables/useScrollLock.js')['UseScrollLock']
   const UserModel: typeof import('../models/UserModel.js')['default']
   const accountValidator: typeof import('../helpers/validators.js')['accountValidator']
   const addDays: typeof import('../helpers/global.js')['addDays']
@@ -170,11 +170,13 @@ declare global {
   const useCssVars: typeof import('vue')['useCssVars']
   const useDebounceFn: typeof import('@vueuse/core')['useDebounceFn']
   const useDetailBoxEventListener: typeof import('../composables/UseDetailBoxEvents.js')['useDetailBoxEventListener']
+  const useDraggable: typeof import('../composables/UseDraggable.js')['useDraggable']
   const useDropdownPlacement: typeof import('../composables/UseDropdownPlacement.js')['useDropdownPlacement']
   const useExamplesStore: typeof import('../stores/ExamplesStore.js')['useExamplesStore']
   const useFieldFromList: typeof import('../composables/UseFieldFromList.js')['useFieldFromList']
   const useFileStore: typeof import('../stores/FileStore.js')['useFileStore']
   const useFolderStore: typeof import('../stores/FolderStore.js')['useFolderStore']
+  const useFootballStore: typeof import('../stores/FootballStore.js')['useFootballStore']
   const useId: typeof import('vue')['useId']
   const useImageStore: typeof import('../stores/ImageStore.js')['useImageStore']
   const useInterviewStore: typeof import('../stores/InterviewStore.js')['useInterviewStore']
@@ -192,6 +194,7 @@ declare global {
   const useSignalR: typeof import('../composables/UseSignalR.js')['useSignalR']
   const useSlots: typeof import('vue')['useSlots']
   const useTemplateRef: typeof import('vue')['useTemplateRef']
+  const useTimeline: typeof import('../composables/UseTimeline.js')['useTimeline']
   const useToastStore: typeof import('../stores/ToastStore.js')['useToastStore']
   const useUnsavedGuard: typeof import('../composables/UseUnsavedGuard.js')['useUnsavedGuard']
   const useUploadStore: typeof import('../stores/UploadStore.js')['useUploadStore']
@@ -260,7 +263,7 @@ declare module 'vue' {
     readonly SearchModel: UnwrapRef<typeof import('../models/PagerModel.js')['SearchModel']>
     readonly SetHtmlHeadBody: UnwrapRef<typeof import('../composables/SetHtmlHeadBody.js')['SetHtmlHeadBody']>
     readonly ShowSideButtonInSubNav: UnwrapRef<typeof import('../composables/ShowSideButtonInSubNav.js')['ShowSideButtonInSubNav']>
-    readonly UseScrollLock: UnwrapRef<typeof import('../composables/UseScrollLock.js')['UseScrollLock']>
+    readonly UseScrollLock: UnwrapRef<typeof import('../composables/useScrollLock.js')['UseScrollLock']>
     readonly UserModel: UnwrapRef<typeof import('../models/UserModel.js')['default']>
     readonly accountValidator: UnwrapRef<typeof import('../helpers/validators.js')['accountValidator']>
     readonly addDays: UnwrapRef<typeof import('../helpers/global.js')['addDays']>
@@ -401,11 +404,13 @@ declare module 'vue' {
     readonly useCssVars: UnwrapRef<typeof import('vue')['useCssVars']>
     readonly useDebounceFn: UnwrapRef<typeof import('@vueuse/core')['useDebounceFn']>
     readonly useDetailBoxEventListener: UnwrapRef<typeof import('../composables/UseDetailBoxEvents.js')['useDetailBoxEventListener']>
+    readonly useDraggable: UnwrapRef<typeof import('../composables/UseDraggable.js')['useDraggable']>
     readonly useDropdownPlacement: UnwrapRef<typeof import('../composables/UseDropdownPlacement.js')['useDropdownPlacement']>
     readonly useExamplesStore: UnwrapRef<typeof import('../stores/ExamplesStore.js')['useExamplesStore']>
     readonly useFieldFromList: UnwrapRef<typeof import('../composables/UseFieldFromList.js')['useFieldFromList']>
     readonly useFileStore: UnwrapRef<typeof import('../stores/FileStore.js')['useFileStore']>
     readonly useFolderStore: UnwrapRef<typeof import('../stores/FolderStore.js')['useFolderStore']>
+    readonly useFootballStore: UnwrapRef<typeof import('../stores/FootballStore.js')['useFootballStore']>
     readonly useId: UnwrapRef<typeof import('vue')['useId']>
     readonly useImageStore: UnwrapRef<typeof import('../stores/ImageStore.js')['useImageStore']>
     readonly useInterviewStore: UnwrapRef<typeof import('../stores/InterviewStore.js')['useInterviewStore']>
@@ -423,6 +428,7 @@ declare module 'vue' {
     readonly useSignalR: UnwrapRef<typeof import('../composables/UseSignalR.js')['useSignalR']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
+    readonly useTimeline: UnwrapRef<typeof import('../composables/UseTimeline.js')['useTimeline']>
     readonly useToastStore: UnwrapRef<typeof import('../stores/ToastStore.js')['useToastStore']>
     readonly useUnsavedGuard: UnwrapRef<typeof import('../composables/UseUnsavedGuard.js')['useUnsavedGuard']>
     readonly useUploadStore: UnwrapRef<typeof import('../stores/UploadStore.js')['useUploadStore']>
