@@ -11,7 +11,7 @@
 
 	<div>
 	
-		<div class="flex justify-between items-center text-color-dark-gray pl-6 pr-4 pt-5 pb-2">
+		<div class="flex flex-wrap justify-between items-center gap-y-2 text-color-dark-gray pl-6 pr-4 pt-5 pb-2">
 			
 			<div v-if="isLoadingFile" 
 				class="flex items-center text-color-dark-gray">
@@ -27,7 +27,7 @@
 				{{ selectedFileNames.join(', ') || 'None'}}
 			</div>
 
-			<div class="ml-auto flex gap-2">
+			<div class="ml-auto flex shrink-0 gap-2">
 
 				<SliderInput v-if="useFileThumbnail" 
 					v-model="fileThumbnailSize"
