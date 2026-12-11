@@ -4,11 +4,14 @@
 
     const route                 = useRoute()
     const examplesStore         = useExamplesStore()
+    const appStore              = useAppStore()
+    const { persistSearch }     = storeToRefs(appStore)
     const { sortedExamplesDataList, sortType, disableExamplesShortcuts, showFullscreen      
                                 } = storeToRefs(examplesStore)
     const examplesSizeDefault 	= 25
     const itemsList 			= ref([])
-    const listPager 			= ref(new PagerModel(new SearchModel(), examplesSizeDefault))
+    const searchFilterDefault   = useLocalStorage('examplesSearchFilterDefault', '')
+    const listPager 			= ref(new PagerModel(new SearchModel(persistSearch.value ? searchFilterDefault.value : ''), examplesSizeDefault))
     const hideSearch            = useLocalStorage('examplesHideSearch', false)
     const showAdvSearch 		= ref(false)
     const activeItem 			= ref(null)
@@ -151,6 +154,9 @@
     {
         if (newVal === oldVal || newVal.slice(-1) === ',' || newVal.slice(-1) === ' ') return
         useDebounceFn(() => refreshList(1, true), 300)()
+
+        if (persistSearch.value)
+            searchFilterDefault.value = newVal
     })
 
     watch(() => searchFromUrl.value, (newVal, oldVal) =>
@@ -195,7 +201,7 @@
                         </span>
                     </div>
 
-                    <InfoBox class="!mb-3">
+                    <InfoBox class="mb-3!">
                         Examples list with search, paging, sorting, and keyboard shortcuts.
                     </InfoBox>
                 </div>
@@ -210,19 +216,19 @@
                     <thead class="text-left bg-gradient-table-head border-t border-gray-300">
                         <tr>
                             <th class="w-6 sm:w-8 py-5 bg-[#ddd]"></th>
-                            <th class="min-w-[100px]">
+                            <th class="min-w-25">
                                 <div class="flex items-center pr-5">
                                     <span>Example</span>
                                     <span class="ml-auto flex items-center gap-3">
 
                                         <IconSymbol :class="[disableExamplesShortcuts ? 'text-orange' : 'text-color-dark-gray']"
                                             @click="disableExamplesShortcuts = !disableExamplesShortcuts"
-                                            title="Disable Example List Keyboard Shortcuts" width="26px"
+                                            title="Disable Example List Keyboard Shortcuts" width="24px"
                                             icon="codicon:record-keys" />
                                             
                                         <IconSymbol :class="[hideSearch ? 'text-orange' : 'text-color-dark-gray']"
                                             @click="hideSearch = !hideSearch"
-                                            title="Hide Example Search Box" width="26px"
+                                            title="Hide Example Search Box" width="22px"
                                             icon="heroicons:magnifying-glass" />
 
                                         <IconSymbol class="text-color-dark-gray"
@@ -244,7 +250,7 @@
                             <td class="w-6 p-0 sm:w-8 select-none bg-white">
                                 <div v-if="isActiveItem(item.example)" class="active-arrow">&nbsp;</div>
                             </td>
-                            <td class="pr-4 py-1 h-8 max-w-[200px] break-words text-sm">
+                            <td class="pr-4 py-1 h-8 max-w-50 wrap-break-word text-sm">
                                 {{ item.name }} {{ item.featured > 0 ? '*':''}}
                             </td>
                         </tr>
@@ -269,7 +275,8 @@
     </div>
 </template>
 
-<style lang="postcss" scoped>
+<style scoped>
+@reference "../../styles/tailwind.css";
 .active-row { @apply bg-gradient-white }
-.active-arrow { @apply w-0 h-0 border-x-[8px] border-y-[6px] border-transparent border-l-[#91a5bd] relative left-3 }
+.active-arrow { @apply w-0 h-0 border-x-8 border-y-[6px] border-transparent border-l-[#91a5bd] relative left-3 }
 </style>

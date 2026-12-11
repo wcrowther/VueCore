@@ -12,9 +12,9 @@
             addNewAccount,  
             saveAccount,    
             resetAccount }          = accountsStore
+    const { createConfirm }         = useConfirmControl()
         
     const isAddingAccount           = ref(false)
-    const showConfirmControl        = ref(false)
     const detailInput               = ref(null)
     const showMultiAddress          = ref(false) // Enable experimental multi-address feature
 
@@ -61,22 +61,13 @@
     {
         const isValidAccount = await v$.value.$validate()
         if(isValidAccount)
-        {
-            showConfirmControl.value = true
-        }
+            await createConfirm('Save Account Data?', saveAccountDetail)
     }
 
-    const saveAccountDetail = async (confirmResult) =>
+    const saveAccountDetail = () =>
     {
-        if(!confirmResult)  // cancelled
-        {
-            showConfirmControl.value = false
-            return
-        }
-        
         saveAccount()
         isAddingAccount.value = false 
-        showConfirmControl.value = false
     }
 
     // Keyboard Listeners  =====================================================================
@@ -128,12 +119,8 @@
 </script>
 
 <template>
-    <div  id="AccountDetailView" ref="accountDetail"
-        class="" >
+    <div  id="AccountDetailView" ref="accountDetail" class="" >
         
-        <ConfirmControl v-if="showConfirmControl" v-model="showConfirmControl"
-			message="Save Account Data?" @confirmResult="saveAccountDetail"  />
-
         <PageTitleBox :pageTitle="accountTitle || 'Accounts'">
 
             <button v-if="!isAddingAccount && accountIsDirty && hasKeys(account) && account.AccountId > 0" 
@@ -181,11 +168,11 @@
                 label="Account Detail Json" :json="account" class="w-full"
                 :isOpen="false" :showRawJson="false" />
             <div v-if="(!account || account.AccountId === 0)  && !isAddingAccount"
-                class="basis-[300px] font-bold">
+                class="basis-75 font-bold">
                 No Account to display
             </div>
             <div v-if="account && account.AccountId > 0 || isAddingAccount"  id="AccountInfo"
-                class="basis-[300px] min-w-[200px] p-5 flex-1 border border-color-blue-gray bg-white">
+                class="basis-75 min-w-50 p-5 flex-1 border border-color-blue-gray bg-white">
                 <TitleBox v-if="!isAddingAccount">
                     <span>{{account.AccountName}}</span>
                     <span>Account Id: {{account.AccountId}}</span>
@@ -207,7 +194,7 @@
                 :account="account" :isAddingAccount="isAddingAccount" :usStatesList="usStatesList" />-->
 
             <div v-if="account && account.AccountId > 0 || isAddingAccount"  id="Address"
-                class="basis-[300px] min-w-[200px] flex-1 border border-color-blue-gray bg-white p-5">
+                class="basis-75 min-w-50 flex-1 border border-color-blue-gray bg-white p-5">
                 <!-- -->
                 <TitleBox class="bg-transparent">
                     <span>Account Address</span>
@@ -228,7 +215,7 @@
     </div>
 </template>
 
-<style lang="postcss" scoped></style> 
+<style scoped></style> 
 
 <!-- 
     <TextInput labelName="State / Province" ruleName="StateProvince" v-model="account.StateProvince" :v$></TextInput>

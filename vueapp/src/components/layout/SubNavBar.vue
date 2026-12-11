@@ -1,5 +1,14 @@
 <script setup>
 
+    const appStore                   = useAppStore()
+    const { enableNotes, showNotes } = storeToRefs(appStore) 
+
+    const props = defineProps (
+    {
+        showNotesIcon:    { type: Boolean, default: false } 
+    })
+
+
 </script>
 
 <template>
@@ -11,8 +20,15 @@
 
         <slot name="default"></slot>
 
-        <InfoButton />
-        
+        <IconSymbol v-if="enableNotes && props.showNotesIcon" 
+            @click="showNotes=!showNotes"  width="20px" 
+            :class="['ml-10 text-color-dark-gray',
+            showNotes ? 'text-orange hover:text-black' 
+				      : 'text-gray-800 hover:text-gray-400']"
+            icon="heroicons:document-text" /> 
+ 
+        <InfoButton class="ml-2" />
+
     </div>
 </template>
 

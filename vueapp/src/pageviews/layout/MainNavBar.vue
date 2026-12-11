@@ -1,12 +1,14 @@
 
 <script setup>
 
-	const authStore     		= useAuthStore()
-	const { authUser  } 		= storeToRefs(authStore)
-	const adminRoles 			= ['Admin', 'SuperAdmin']
+	const authStore     			= useAuthStore()
+	const { authUser  } 			= storeToRefs(authStore)
+	const adminRoles 				= ['Admin', 'SuperAdmin']
 
-	const appStore   			  = useAppStore()
-    const { showNewChatMessages } = storeToRefs(appStore)
+	const appStore   				= useAppStore()
+    const { showNewChatMessages,
+			enableNotes,
+			showNotes 	} 			= storeToRefs(appStore)
 	
 	// onMounted(() => console.log('MainNavBar onMounted'))
 
@@ -14,7 +16,7 @@
 
 <template>
 
-    <NavBar id="navBar" class="bg-gradient-navbar md:ml-3">
+    <NavBar id="MainNavBar" class="bg-gradient-navbar md:ml-3">
 
 		<template v-if="showNewChatMessages" #leftalign>
 			<div class="h-full flex pt-1">
@@ -33,6 +35,18 @@
 		<NavTab navText="Examples" to="/examples" /> 
 
 		<NavTab navText="Admin" to="/admin" v-show="adminRoles.includes(authUser.Role)" />
+
+		<!-- Example for static nav tab 
+		<NavTabButton v-if="enableNotes"
+			@click="showNotes=!showNotes" class="group w-7 justify-center px-0!">
+			
+			<IconSymbol width="16px"
+				:class="showNotes 
+				? 'text-orange group-hover:text-black' 
+				: 'text-[#bddaef] group-hover:text-white'"
+				icon="heroicons-solid:document-text" />
+		</NavTabButton> 
+		-->
 
 	</NavBar>
 

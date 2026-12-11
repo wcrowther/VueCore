@@ -1,7 +1,6 @@
 	
 <script setup>
 
-    const { platform }			= usePlatform()
 	const appStore   			= useAppStore()
     const { sideBarHidden, 
 		    disableGlobalKeys,
@@ -42,13 +41,13 @@
 				<BrandLogo />
 			</BrandBar>
 
-			<MainNavBar class="shadow-theme-layout"></MainNavBar>
+			<MainNavBar class="shadow-theme-layout" />
 
 			<MainContent>
-				<slot></slot>
-			</MainContent>
-			
-			<FooterBox class="shadow-theme-layout" />
+				<slot />
+			</MainContent>	
+
+			<FooterBox />
 
 			<NotificationControl />
 			
@@ -61,7 +60,8 @@
 </template> 
 
 	
-<style lang="postcss" scoped>
+<style scoped>
+	@reference "../styles/tailwind.css";
 
 	.active-tab .icon-symbol { @apply text-orange hover:text-black }
 	

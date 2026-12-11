@@ -358,15 +358,15 @@
 		</div>
 
 		<div ref="containerRef"
-			:class="['relative flex flex-1 gap-1 items-end min-w-0 z-[90] scroll-smooth',
+			:class="['relative flex flex-1 gap-1 items-end min-w-0 z-90 scroll-smooth',
 				useMenuOverflow
 				? 'overflow-hidden'
-				: 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden']">
+				: 'overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden']">
 			
 			<!-- List of Tabs -->
 			<div v-for="tab in normalizedTabs" :key="tab.id"
 				:ref="el => setTabRef(tab.id, el)"
-				:data-tab-id="tab.id" class="shrink-0 flex items-end z-[100]">
+				:data-tab-id="tab.id" class="shrink-0 flex items-end z-100">
 
 				<slot name="tab-button" :tab :is-active="selectedTabId === tab.id"
 					:activate="() => activateTab(tab)">
@@ -420,9 +420,10 @@
 	</div>
 </template>
 
-<style lang="postcss" scoped>
+<style scoped>
+	@reference "../../styles/tailwind.css";
 	.tab-active { @apply mt-0 px-4 pb-2 pt-[.4rem] rounded-t-md border border-gray-400 border-b-0
-		text-sm z-[100] font-bold select-none relative bottom-[-1px] whitespace-nowrap cursor-pointer }
+		text-sm z-100 font-bold select-none relative -bottom-px whitespace-nowrap cursor-pointer }
 	.tab-other  { @apply mt-1 mb-[.2rem] px-4 select-none leading-7 rounded-full border
 		border-transparent text-sm font-bold hover:bg-gray-200 whitespace-nowrap cursor-pointer }
 </style>
