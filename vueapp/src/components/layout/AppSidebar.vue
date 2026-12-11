@@ -18,9 +18,16 @@
 	const { width: containerWidth } = useElementSize(containerRef)
 
 	const breakPoint = computed(() => props.breakPoint)
+	let hasMeasuredWidth = false
 
     watch(() => containerWidth.value, (newVal, oldVal) => 
     { 
+		if (!hasMeasuredWidth)
+		{
+			if (newVal > 0) hasMeasuredWidth = true
+			return
+		}
+
         if(newVal < breakPoint.value &&  oldVal >= breakPoint.value) 
             sideBarHidden.value = true
         else if (newVal >= breakPoint.value &&  oldVal < breakPoint.value)
