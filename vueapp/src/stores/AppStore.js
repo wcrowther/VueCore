@@ -7,9 +7,9 @@ export const useAppStore = defineStore('AppStore', () =>
     
     // State ------------------------------------------------------------------
 
-    const sideBarHidden         = ref(false)
     const showSideButton        = ref(false)
     const disableGlobalKeys     = ref(false)
+    const sideBarHidden         = useLocalStorage('sideBarHidden', false)
     const enableNotes           = useLocalStorage('enableNotes', false)
     const showNotes             = useLocalStorage('showNotes', false)
     const showPrevNext          = useLocalStorage('showPrevNext', true)
