@@ -7,6 +7,7 @@
         placeholder: { type: String }, 
         ruleName:    { type: String }, 
         spellCheck:  { type: Boolean },
+        type:        { type: String, default: 'text' },
         v$:          { type: Object }
     })
 
@@ -41,7 +42,7 @@
         </div>
 
         <input :class="['w-full text-sm', {'border-red': hasErrors}]" 
-            type="text" :id="props.labelName" :name="props.labelName"
+            :type="props.type" :id="props.labelName" :name="props.labelName"
             v-model="modelValue" v-bind="$attrs" ref="textInput"
             :placeholder="props.placeholder" :spellcheck="props.spellCheck" />
 
