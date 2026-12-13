@@ -1,6 +1,7 @@
 <script setup>
 
-	const { createConfirm } = useConfirmControl()
+	const { createConfirm } 		= useConfirmControl()
+	const { createPromptControl } 	= usePromptControl()
 		const toastStore = useToastStore()
 
 	const props = defineProps(
@@ -10,19 +11,17 @@
 	})
 
 	const folderStore = useFolderStore()
-	const { editingPath, renamingPath, selectedFolder } = storeToRefs(folderStore)
+	const { renamingPath, selectedFolder } = storeToRefs(folderStore)
 	const { addFolder, renameFolder, selectFolder, deleteFolder, canDeleteFolder } = folderStore
 	const fileStore = useFileStore()
 	const { moveSelectedFiles } = fileStore
 
 	const expanded = ref(false)
-	const newFolder = ref("")
-	const addFolderInput = ref(null)
 	const renameName = ref("")
 	const isDragOver = ref(false)
 
 	const nodeName 			= computed(() => props.node?.name ?? props.node?.Name ?? '')
-	const fileCount			= computed(() => props.node?.FileCount ?? 0)
+	// const fileCount			= computed(() => props.node?.FileCount ?? 0)
 
 	const countAllFiles = (node) =>
 	{
@@ -58,7 +57,6 @@
 	{
 		return joinPath(props.parentPath, nodeName.value)
 	})
-	const isEditing = computed(() => editingPath.value === currentPath.value)
 	const isRenaming = computed(() => renamingPath.value === currentPath.value)
 	const isSelected = computed(() => currentPath.value === selectedFolder.value)
 	const isParentOfSelected = computed(() =>
@@ -114,42 +112,14 @@
 		renameName.value = ""
 	}
 
-	const addChildFolder = async () =>
+	const promptAddFolder = async () =>
 	{
-		if (!newFolder.value) return
+		const name = await createPromptControl(
+			{ message: `Enter a name to add new folder in ${nodeName.value}`, labelName: 'Folder name', confirmText: 'Add' },
+			(folderName) => addFolder(currentPath.value, folderName)
+		)
 
-		const name = newFolder.value
-		newFolder.value = ""
-		editingPath.value = null
-		await addFolder(currentPath.value, name)
-	}
-
-	const cancelEdit = () =>
-	{
-		newFolder.value = ""
-		editingPath.value = null
-	}
-
-	watch(selectedFolder, (nextSelectedFolder) =>
-	{
-		if (!isEditing.value) return
-		if (nextSelectedFolder === currentPath.value) return
-
-		cancelEdit()
-	})
-
-	watch(() => isEditing.value && isSelected.value, async (shouldFocus) =>
-	{
-		if (!shouldFocus) return
-
-		await nextTick()
-		addFolderInput.value?.focus?.()
-	})
-
-	const toggleAddEditor = () =>
-	{
-		expanded.value = true
-		editingPath.value = editingPath.value === currentPath.value ? null : currentPath.value
+		if (name) expanded.value = true
 	}
 
 	const removeFolder = async () =>
@@ -220,9 +190,9 @@
 
 <template>
 
-	<div class="ml-3 mb-1">
+	<div class="mb-1">
 
-		<div class="folder-row flex items-center gap-1 py-1"
+		<div class="flex items-center gap-1 py-1"
 			:class="isSelected ? 'folder-row-selected text-black' : 'folder-row-unselected'">
 
 			<template v-if="!isRenaming">
@@ -238,7 +208,7 @@
 
 				<div v-if="isSelected"
 					class="ml-2 text-sm border border-gray-400 size-4 rounded-full flex justify-center items-center" 
-					@click="toggleAddEditor">
+					@click="promptAddFolder">
 					<IconSymbol class="text-color-dark-gray" width="20px" icon="heroicons:plus-20-solid" />
 				</div>
 
@@ -255,7 +225,7 @@
 					:icon="expanded ? 'fa7-solid:folder-open' : 'fa7-solid:folder'" />
 				<div class="flex flex-wrap gap-1 items-center">
 					<TextInput name="renameFolder" v-model="renameName" hideLabel
-						class="ml-[-2px] !mb-0 h-6 pr-1 py-0" placeholder="folder name"
+						class="-ml-0.5 mb-0! h-6 pr-1 py-0" placeholder="folder name"
 						@keyup.enter="saveRename" @keyup.escape="cancelRename" />
 					<PrimaryButton compact @click="saveRename">Save</PrimaryButton>
 					<PrimaryButton compact @click="cancelRename">Cancel</PrimaryButton>
@@ -265,15 +235,6 @@
 		</div>
 
 		<div v-if="showContent" class="ml-4 border-l border-color-mid-blue pl-3">
-
-			<div v-if="isEditing && isSelected"
-				class="flex flex-wrap gap-1 items-center">
-					<TextInput ref="addFolderInput" name="addFolder" v-model="newFolder" hideLabel
-						class="ml-1 !mb-0 h-6 px-2 py-0" placeholder="new folder" 
-						@keyup.enter="addChildFolder" />
-					<PrimaryButton compact @click="addChildFolder">Add</PrimaryButton>
-					<PrimaryButton compact @click="cancelEdit">Cancel</PrimaryButton>
-			</div>
 
 			<!-- children -->
 			<FolderNode v-for="child in nodeChildren" :key="child.name ?? child.Name" 

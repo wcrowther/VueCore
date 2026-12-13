@@ -41,7 +41,7 @@
 				</button>
 			</div>
 
-			<div class="mt-14 sm:mt-0 text-gray-400 h-10 hover:text-black cursor-pointer 
+			<div class="mt-0 text-gray-400 h-10 hover:text-black cursor-pointer 
 				flex justify-center items-center">
 				{{ props.uploadMessage }}
 			</div>

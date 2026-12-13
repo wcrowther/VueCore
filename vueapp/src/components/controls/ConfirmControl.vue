@@ -105,7 +105,7 @@
 
 <!-- Example: 
 
-	// Also see 'useConfirmControl' composable for programmatically creating a confirm control
+	// Also see 'UseConfirmControl' composable for programmatically creating a confirm control
 
 	const showConfirm = ref(false)
 

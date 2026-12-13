@@ -3,7 +3,7 @@
 	const emits = defineEmits(['promptResult'])
 	const props = defineProps(
 	{
-		textSuggestion: { type: String, default: '' },
+		textSuggestion:  { type: String, default: '' },
 		message:         { type: String, default: 'Enter text' },
 		labelName:       { type: String, default: 'Text' },
 		confirmText:     { type: String, default: 'Confirm' },
@@ -98,3 +98,33 @@
 	</Teleport>
 
 </template>
+
+<!-- Example:
+
+	// Also see UsePromptControl.js composable for a promise-based API.
+
+	<script setup>
+		const showPrompt = ref(false)
+		const promptResult = ref('')
+
+		const onPromptResult = (result) =>
+		{
+			promptResult.value = result ?? 'Prompt canceled'
+		}
+	</script>
+
+	<template>
+		<PrimaryButton @click="showPrompt = true">Enter Name</PrimaryButton>
+		<span>{{ promptResult }}</span>
+
+		<PromptControl v-model="showPrompt"
+			message="What is your name?"
+			labelName="Name"
+			textSuggestion="Alex"
+			@promptResult="onPromptResult"
+		/>
+	</template>
+
+	// Confirm resolves with the entered text; cancel resolves with null.
+
+-->

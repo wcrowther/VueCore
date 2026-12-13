@@ -56,6 +56,9 @@ const confirmed = await createConfirm('Confirm this record?')
 // Code to display PromptControl with custom props
 const enteredText = await createPromptControl({ message: 'Enter some text' })
 
+// PromptControl with an optional callback, called only when the user confirms
+await createPromptControl({ message: 'Enter some text' }, (text) => console.log(\`Callback: \${text}\`))
+
 // In <template> Create Confirm control inline
 <PrimaryButton @click="createConfirm('Confirm this record?', () => console.log('Inline Callback!'))">
     Confirm With Callback
@@ -88,7 +91,8 @@ const enteredText = await createPromptControl({ message: 'Enter some text' })
             </p>
             <p class="mb-3">
                 <b>PromptControl</b> prompts for text and resolves to the entered value or <code>null</code>
-                when the user cancels.
+                when the user cancels. An optional second parameter can be used for an inline callback that
+                receives the entered text only when confirmed.
             </p>
         </div>
         
@@ -98,6 +102,9 @@ const enteredText = await createPromptControl({ message: 'Enter some text' })
             <PrimaryButton class="mt-5 mr-3" @click="tryPrompt">Prompt for Text</PrimaryButton>
             <PrimaryButton class="mr-3" @click="createConfirm('Confirm this record?', () => console.log('Inline callback!'))">
                 Confirm with Callback
+            </PrimaryButton>
+            <PrimaryButton class="mr-3" @click="createPromptControl({ message: 'Enter some text' }, (text) => promptedText = text)">
+                Prompt with Callback
             </PrimaryButton>
         </div>
 

@@ -33,14 +33,14 @@
 					v-model="fileThumbnailSize"
 					labelName="Size" minName="50px" maxName="300px"
 					:min="50" :max="300" :step="50"
-					class="!mb-0 !w-[150px] mr-5 px-3 py-1 border border-gray-300" />
+					class="mb-0! w-37.5! mr-5 px-3 py-1 border border-gray-300" />
 
 				<button @click="useFileThumbnail=false"
-					class="btnIcon" :class="['!rounded-none',{ 'bg-gray-200': !useFileThumbnail }]">
+					class="btnIcon" :class="['rounded-none!',{ 'bg-gray-200': !useFileThumbnail }]">
 					<IconSymbol width="22px" class="text-color-dark-gray" icon="heroicons:bars-3-20-solid" />
 				</button>
 				<button @click="useFileThumbnail=true"
-					class="btnIcon" :class="['!rounded-none',{ 'bg-gray-200': useFileThumbnail }]">
+					class="btnIcon" :class="['rounded-none!',{ 'bg-gray-200': useFileThumbnail }]">
 					<IconSymbol width="22px" class="text-color-dark-gray" icon="heroicons:photo-20-solid" />
 				</button>
 			</div>
