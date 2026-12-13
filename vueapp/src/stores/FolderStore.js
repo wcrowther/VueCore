@@ -9,7 +9,7 @@ export const useFolderStore = defineStore('FolderStore', () =>
 	// STATE ------------------------------------------------------------------
 
 	const selectedFolder 	= useLocalStorage('selectedFolder', '/uploads')
-	const tree 				= ref([])
+	const folderTree 		= ref([])
 	const newRootFolder 	= ref('')
 	const editingPath 		= ref(null)
 	const renamingPath 		= ref(null)
@@ -17,11 +17,10 @@ export const useFolderStore = defineStore('FolderStore', () =>
 	// GETTERS ----------------------------------------------------------------
 
 	const rootParentPath = computed(() => rootNodeName)
-	const isEditing 	 = computed(() => editingPath.value === "root")
 
 	const rootNode = computed(() =>
 	{
-		const nodes = Array.isArray(tree.value) ? tree.value : []
+		const nodes = Array.isArray(folderTree.value) ? folderTree.value : []
 		return nodes.find(node =>
 		{
 			const name = node?.name ?? node?.Name
@@ -32,7 +31,7 @@ export const useFolderStore = defineStore('FolderStore', () =>
 	const rootChildren = computed(() =>
 	{
 		if (!rootNode.value)
-			return Array.isArray(tree.value) ? tree.value : []
+			return Array.isArray(folderTree.value) ? folderTree.value : []
 
 		const children = rootNode.value?.children ?? rootNode.value?.Children ?? []
 		return Array.isArray(children) ? children : []
@@ -48,12 +47,10 @@ export const useFolderStore = defineStore('FolderStore', () =>
 
 	// ACTIONS ----------------------------------------------------------------
 
-	const toggleRootEdit = () => editingPath.value = editingPath.value === "root" ? null : "root"
-
 	const load = async () =>
 	{
 		const res = await apiGet("/content/folders")
-		tree.value = Array.isArray(res.data) ? res.data : []
+		folderTree.value = Array.isArray(res.data) ? res.data : []
 
 		if (selectedFolder.value && !hasPath(rootChildren.value, selectedFolder.value, rootParentPath.value))
 			selectedFolder.value = ""
@@ -138,36 +135,19 @@ export const useFolderStore = defineStore('FolderStore', () =>
 		return !hasFilesInSubtree(nodeToDelete)
 	}
 
-	const addRootFolder = async () =>
-	{
-		const folderName = newRootFolder.value.trim()
-		if (!folderName) return
-
-		await addFolder(rootParentPath.value, folderName)
-		newRootFolder.value = ""
-		editingPath.value = null
-	}
-
-	const cancelEdit = () =>
-	{
-		newRootFolder.value = ""
-		editingPath.value = null
-	}
-
 	const selectFolder = (path) => selectedFolder.value = normalizePath(path)
 
 	// EXPOSE PUBLIC API -------------------------------------------------------
 
 	return {
 		// state
-		tree,
+		folderTree,
 		newRootFolder,
 		editingPath,
 		selectedFolder,
 		renamingPath,
 
 		// getters
-		isEditing,
 		rootParentPath,
 		rootChildren,
 		displaySelectedFolder,
@@ -178,9 +158,6 @@ export const useFolderStore = defineStore('FolderStore', () =>
 		renameFolder,
 		deleteFolder,
 		canDeleteFolder,
-		toggleRootEdit,
-		addRootFolder,
-		cancelEdit,
 		selectFolder
 	}
 })
