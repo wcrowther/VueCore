@@ -59,7 +59,12 @@ export const useFolderStore = defineStore('FolderStore', () =>
 	const addFolder = async (parentPath, name) =>
 	{
 		const trimmedName = String(name ?? "").trim()
-		if (!trimmedName) return
+		if (!trimmedName) 
+		{
+			const toast = useToastStore()
+        	toast.showInfo('Please use a valid folderName')
+			return
+		}
 
 		const apiParentPath = toApiParentPath(parentPath)
 		await apiPost("/content/folders", { parentPath: apiParentPath, name: trimmedName })

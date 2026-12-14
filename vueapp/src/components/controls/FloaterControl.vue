@@ -10,19 +10,22 @@
 
     const props = defineProps(
     {
-        name:       { type: String,  required: true },
-        title:      { type: String,  default: null },
-        initialX:   { type: Number,  default: 0 },
-        initialY:   { type: Number,  default: 0 },
-        fixed:      { type: Boolean, default: false },
-        showXY:     { type: Boolean, default: false },
-        keepInView: { type: Boolean, default: false }, 
+        name:           { type: String,  required: true },
+        title:          { type: String,  default: null },
+        initialX:       { type: Number,  default: 0 },
+        initialY:       { type: Number,  default: 0 },
+        anchor:         { type: String,  default: 'topLeft' },
+        fixed:          { type: Boolean, default: false },
+        showXY:         { type: Boolean, default: false }, // Show the floater's x and y coordinates in the header
+        keepInView:     { type: Boolean, default: false }, // Keep the floater within the viewport
+        dragAnywhere:   { type: Boolean, default: false }, // Allow dragging from anywhere in the floater, not just the header
     })
 
     const showFloater   = defineModel({ type: Boolean, default: false })
     const x             = useLocalStorage(`${props.name}_x`, props.initialX)
     const y             = useLocalStorage(`${props.name}_y`, props.initialY)
     const floater       = ref(null)
+    const header        = ref(null)
     const style         = computed(() => ({ left: `${x.value}px`, top: `${y.value}px` }))
 
     let lastClientX = 0
@@ -30,6 +33,7 @@
 
     useDraggable(floater, 
     {
+        handle: computed(() => props.dragAnywhere ? floater.value : header.value),
         onStart: (_pos, e) => { lastClientX = e.clientX; lastClientY = e.clientY },
         onMove:  (_pos, e) => 
         {
@@ -54,29 +58,31 @@
 
         <div :id="props.name" ref="floater" v-bind="$attrs" 
             :style="style" @mousedown="bringToFront"
-            :class="[props.fixed ? 'fixed' : 'absolute', 'w-[200px] drop-shadow-xl border select-none',
-                activeFloater === props.name ? 'z-[2000]' : 'z-[1000]']">
+            :class="[props.fixed ? 'fixed' : 'absolute', 'w-50 drop-shadow-xl border select-none',
+                activeFloater === props.name ? 'z-2000' : 'z-1000']">
 
-            <slot name="header">
-                <div class="flex justify-between items-center
-                    p-2 bg-color-blue text-white font-bold select-none"
-                    @contextmenu.prevent="resetPosition"
-                    title="Right-click to reset position">
-                    
-                    <span>{{ title || 'Title' }}</span>
+            <div ref="header">
+                <slot name="header">
+                    <div class="flex justify-between items-center
+                        p-2 bg-color-blue text-white font-bold select-none"
+                        @contextmenu.prevent="resetPosition"
+                        title="Right-click to reset position">
 
-                    <span v-if="showXY"
-                        class="text-color-mid-blue">
-                        <span class="mr-2">x: {{x.toFixed(0)}}</span>
-                        <span>y: {{y.toFixed(0)}}</span>
-                    </span>
+                        <span>{{ title || 'Title' }}</span>
 
-                    <div class="size-4 bg-white hover:bg-color-light-blue rounded-full flex-center" 
-                        @click="showFloater = false">
-                        <IconSymbol width="12px" class="text-color-dark-gray" icon="heroicons-solid:x" />
+                        <span v-if="showXY"
+                            class="text-color-mid-blue">
+                            <span class="mr-2">x: {{x.toFixed(0)}}</span>
+                            <span>y: {{y.toFixed(0)}}</span>
+                        </span>
+
+                        <div class="size-4 bg-white hover:bg-color-light-blue rounded-full flex-center"
+                            @click="showFloater = false">
+                            <IconSymbol width="12px" class="text-color-dark-gray" icon="heroicons-solid:x" />
+                        </div>
                     </div>
-                </div>
-            </slot>
+                </slot>
+            </div>
 
             <slot></slot>
 

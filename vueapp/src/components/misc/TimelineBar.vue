@@ -7,7 +7,8 @@
 	})
 
 	const btn 		= 'px-3 h-7 rounded-full font-bold text-gray-500 bg-gray-200 hover:bg-gray-300 disabled:opacity-40'
-	const actText 	= computed({
+	const actText 	= computed(
+	{
 		get: () => props.timeline.activeActItem?.text ?? '',
 		set: (v) => props.timeline.setActText(v)
 	})
@@ -46,8 +47,7 @@
 		</div>
 
 		<label class="flex items-center gap-2">
-			Act {{ timeline.activeAct }}
-			<input v-model="actText" placeholder="What happens in this act?" class="flex-1 border rounded px-2 py-1" />
+			<TextInput :labelName="`Act ${timeline.activeAct}`" v-model="actText" placeholder="What happens in this act?" />
 		</label>
 
 	</div>

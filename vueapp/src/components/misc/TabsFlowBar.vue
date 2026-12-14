@@ -16,8 +16,7 @@
 		tabs: 	  			{ type: Array, required: true },
 		tabsColor: 			{ type: String, default: 'bg-white' },
 		backColor: 			{ type: String, default: 'bg-transparent' },
-		overflow: 				{ type: String, 
-								default: 'scroll',
+		overflow: 			{ type: String, default: 'scroll',
 								validator: value => ['scroll', 'menu'].includes(value) 
 							},
 		enableShortcuts:	{ type: Boolean, default: false },

@@ -73,6 +73,9 @@ export const useFootballStore = defineStore('FootballStore', () =>
 	const rightEndzoneGraphic 	= ref('')
 	const homeTeam 				= ref('Home')
 	const awayTeam 				= ref('Away')
+	const showFootballTimeline  = useLocalStorage('showFootballTimeline', false)
+	const showFootballSetup  	= useLocalStorage('showFootballSetup', false)
+
 
 	// Getters ------------------------------------------------------------------
 
@@ -89,7 +92,7 @@ export const useFootballStore = defineStore('FootballStore', () =>
 	const clampYard = (y) => Math.max(0, Math.min(100, Math.round(y)))
 
 	// Places the ball and both lines for a fresh set of downs in the current direction (keyframes on the active act)
-	function setLineOfScrimmage(yard)
+	const setLineOfScrimmage = (yard) =>
 	{
 		ballPosition.value 		= clampYard(yard)
 		lineOfScrimmage.value 	= ballPosition.value
@@ -97,16 +100,8 @@ export const useFootballStore = defineStore('FootballStore', () =>
 		down.value 				= 1
 	}
 
-	function nextDown()
-	{
-		down.value = down.value >= 4 ? 1 : down.value + 1
-	}
-
-	// Restores the demo timeline and returns to the first act
-	function resetGame()
-	{
-		tl.reset()
-	}
+	const nextDown = () => down.value = down.value >= 4 ? 1 : down.value + 1
+	const resetGame = () => tl.reset() // Restores the demo timeline and returns to the first act
 
 	// Return ------------------------------------------------------------------
 
@@ -135,6 +130,8 @@ export const useFootballStore = defineStore('FootballStore', () =>
 		awayTimeouts,
 		yardsToGo,
 		downText,
+		showFootballTimeline,
+		showFootballSetup,
 
 		// actions
 		setLineOfScrimmage,

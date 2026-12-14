@@ -37,6 +37,10 @@
             <b>initialX</b>/<b>initialY</b> props only set the starting position the very first time,
             before any position has been saved.
         </div>
+        <div class="mb-3">
+            By default, only the header starts a drag. Set <b>dragAnywhere</b> to allow dragging
+            from anywhere in the floater.
+        </div>
         <div>
             The <b>showXY</b> prop displays the live coordinates in
             the header, handy while debugging placement. The <b>keepInView</b> prop (backed by the
