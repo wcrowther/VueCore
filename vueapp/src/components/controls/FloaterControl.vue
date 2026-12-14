@@ -1,6 +1,6 @@
 <script setup>
 
-    import { useDraggable }     from '@vueuse/core'    
+    import { StorageSerializers, useDraggable } from '@vueuse/core'
     import { useKeepInView }    from '@/composables/UseKeepInView'
 
     defineOptions({ inheritAttrs: false })
@@ -14,7 +14,8 @@
         title:          { type: String,  default: null },
         initialX:       { type: Number,  default: 0 },
         initialY:       { type: Number,  default: 0 },
-        anchor:         { type: String,  default: 'topLeft' },
+        anchor:         { type: String,  default: 'top-left', validator:
+                            oneOfValidator(['top-left', 'top-right', 'bottom-left', 'bottom-right'], 'FloaterControl.anchor', true) },
         fixed:          { type: Boolean, default: false },
         showXY:         { type: Boolean, default: false }, // Show the floater's x and y coordinates in the header
         keepInView:     { type: Boolean, default: false }, // Keep the floater within the viewport
@@ -22,11 +23,25 @@
     })
 
     const showFloater   = defineModel({ type: Boolean, default: false })
-    const x             = useLocalStorage(`${props.name}_x`, props.initialX)
-    const y             = useLocalStorage(`${props.name}_y`, props.initialY)
+    const x             = useLocalStorage(`${props.name}_x`, props.anchor.endsWith('right') ? null : props.initialX,
+                            undefined, { serializer: StorageSerializers.number })
+    const y             = useLocalStorage(`${props.name}_y`, props.anchor.startsWith('bottom') ? null : props.initialY,
+                            undefined, { serializer: StorageSerializers.number })
     const floater       = ref(null)
     const header        = ref(null)
-    const style         = computed(() => ({ left: `${x.value}px`, top: `${y.value}px` }))
+    const style         = computed(() => ({
+        [x.value === null ? 'right' : 'left']: `${x.value ?? props.initialX}px`,
+        [y.value === null ? 'bottom' : 'top']: `${y.value ?? props.initialY}px`,
+    }))
+
+    watchPostEffect(() =>
+    {
+        if (!floater.value || (x.value !== null && y.value !== null)) return
+
+        const rect = floater.value.getBoundingClientRect()
+        if (x.value === null) x.value = rect.left + (props.fixed ? 0 : window.scrollX)
+        if (y.value === null) y.value = rect.top + (props.fixed ? 0 : window.scrollY)
+    })
 
     let lastClientX = 0
     let lastClientY = 0
@@ -44,9 +59,13 @@
         },
     })
 
-    const keepInView    = computed(() => props.fixed || props.keepInView)
+    const keepInView    = computed(() => (props.fixed || props.keepInView) && x.value !== null && y.value !== null)
     const bringToFront  = () => activeFloater.value = props.name 
-    const resetPosition = () => { x.value = props.initialX; y.value = props.initialY }
+    const resetPosition = () =>
+    {
+        x.value = props.anchor.endsWith('right') ? null : props.initialX
+        y.value = props.anchor.startsWith('bottom') ? null : props.initialY
+    }
 
     useKeepInView({ el: floater, x, y, enabled: keepInView, fixed: toRef(props, 'fixed') })
  
@@ -72,8 +91,8 @@
 
                         <span v-if="showXY"
                             class="text-color-mid-blue">
-                            <span class="mr-2">x: {{x.toFixed(0)}}</span>
-                            <span>y: {{y.toFixed(0)}}</span>
+                            <span class="mr-2">x: {{(x ?? initialX).toFixed(0)}}</span>
+                            <span>y: {{(y ?? initialY).toFixed(0)}}</span>
                         </span>
 
                         <div class="size-4 bg-white hover:bg-color-light-blue rounded-full flex-center"

@@ -35,7 +35,9 @@
             Each floater's <b>name</b> prop doubles as a storage key, so its x/y position is saved to
             localStorage and restored the next time it's shown - even after a page refresh. The
             <b>initialX</b>/<b>initialY</b> props only set the starting position the very first time,
-            before any position has been saved.
+            before any position has been saved, or when the position is reset. The <b>anchor</b> prop
+            sets the corner those offsets are measured from: <code>top-left</code> (default),
+            <code>top-right</code>, <code>bottom-left</code>, or <code>bottom-right</code>.
         </div>
         <div class="mb-3">
             By default, only the header starts a drag. Set <b>dragAnywhere</b> to allow dragging
