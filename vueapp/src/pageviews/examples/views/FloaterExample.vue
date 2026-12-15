@@ -4,6 +4,7 @@
     const floater2 = ref(true)
     const floater3 = ref(true)
     const floater4 = ref(true)
+    const floater5 = ref(true)
 
 </script>
 
@@ -21,7 +22,11 @@
             text="Floater 3" trueIcon="heroicons-solid:check" falseIcon="heroicons-solid:x" /> 
 
         <BooleanButton v-model="floater4" class="px-1" title="Floater 4"
-            trueIcon="heroicons-solid:check" falseIcon="heroicons-solid:x" />     
+            text="4" trueIcon="heroicons-solid:check" falseIcon="heroicons-solid:x" />     
+
+        <BooleanButton v-model="floater5" class="px-1" title="Floater 5"
+            text="5" trueIcon="heroicons-solid:check" falseIcon="heroicons-solid:x" />    
+    
     </PageTitleBox>
 
     <InfoBox>
@@ -55,7 +60,7 @@
     <FloaterControl v-model="floater1" keepInView
         name="Floater1" title="Floater 1" 
         :initialX="340" :initialY="375"
-        class="bg-white w-[350px] h-[200px]">
+        class="bg-white w-87.5 h-50">
 
         <div class="p-5 text-sm">
             This floater's position is saved to <b>localStorage</b>, so it reopens exactly where 
@@ -66,7 +71,7 @@
     <FloaterControl v-model="floater2" 
         name="Floater2" title="Floater 2" keepInView
         :initialX="340" :initialY="600" 
-        class="bg-white w-[420px] h-[200px]">
+        class="bg-white w-105 h-50">
 
         <div class="p-5 text-sm">
             Try dragging this panel fully off the edge of the window - <b>keepInView</b> will snap
@@ -78,7 +83,7 @@
     <FloaterControl v-model="floater3" 
         name="Floater3" title="Floater 3"
         :initialX="340" :initialY="825" showXY
-        class="bg-white w-[300px] h-[200px]">
+        class="bg-white w-75 h-50">
 
         <div class="p-5 text-sm">
             This floater has X/Y coordinates displayed in its header for easy reference while 
@@ -90,12 +95,23 @@
     <FloaterControl v-model="floater4" 
         name="Floater4" title="Floater 4" 
         :initialX="715" :initialY="377" showXY fixed keepInView
-        class="bg-white w-[300px] h-[200px]">
+        class="bg-white w-75 h-50">
 
         <div class="p-5 text-sm">
             This floater has a 'fixed' position and relative to the page. Fixed 
             floaters always have 'keepInView' behavior enabled by default, so that
             it can never be dragged completely off-screen.
+        </div>
+
+    </FloaterControl>
+
+    <FloaterControl v-model="floater5" 
+        name="Floater5" title="Floater 5" anchor="top-right"
+        :initialX="20" :initialY="70" showXY keepInView
+        class="bg-white w-75 h-50">
+
+        <div class="p-5 text-sm">
+            This floater has a 'top-right' anchor, so it starts 20px from the right edge and 70px from the top.
         </div>
 
     </FloaterControl>
