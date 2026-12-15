@@ -24,9 +24,9 @@
 
     const showFloater   = defineModel({ type: Boolean, default: false })
     const x             = useLocalStorage(`${props.name}_x`, props.anchor.endsWith('right') ? null : props.initialX,
-                            undefined, { serializer: StorageSerializers.number })
+                            { serializer: StorageSerializers.number })
     const y             = useLocalStorage(`${props.name}_y`, props.anchor.startsWith('bottom') ? null : props.initialY,
-                            undefined, { serializer: StorageSerializers.number })
+                            { serializer: StorageSerializers.number })
     const floater       = ref(null)
     const header        = ref(null)
     const style         = computed(() => ({

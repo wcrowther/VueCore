@@ -4,25 +4,16 @@ import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
 import FloaterControl from '../components/controls/FloaterControl.vue'
 import source from '../components/controls/FloaterControl.vue?raw'
 
-const state = vi.hoisted(() => ({ draggable: null, store: null, saved: {}, keepInView: null }))
+const state = vi.hoisted(() => ({ draggable: null, store: null, saved: {}, keepInView: null, window: null }))
 
 vi.mock('@vueuse/core', async (importOriginal) =>
 {
 	const original = await importOriginal()
-	const { ref, watch } = await import('vue')
 	return {
 		...original,
 		useDraggable: (target, options) => { state.draggable = { target, options } },
-		useLocalStorage: (key, value) =>
-		{
-			const result = ref(key in state.saved ? state.saved[key] : value)
-			watch(result, value =>
-			{
-				if (value === null) delete state.saved[key]
-				else state.saved[key] = value
-			}, { flush: 'sync' })
-			return result
-		},
+		useLocalStorage: (key, value, options) => original.useLocalStorage(key, value,
+			{ ...options, window: state.window, listenToStorageChanges: false }),
 	}
 })
 vi.mock('../stores/AppStore', () => ({ useAppStore: () => state.store }))
@@ -89,7 +80,17 @@ describe('FloaterControl drag handle', () =>
 		state.saved = {}
 		state.keepInView = null
 		modalTarget.children = []
-		vi.stubGlobal('window', { scrollX: 30, scrollY: 40 })
+		state.window = {
+			scrollX: 30, scrollY: 40,
+			localStorage: {
+				getItem: key => state.saved[key] ?? null,
+				setItem: (key, value) => { state.saved[key] = String(value) },
+				removeItem: key => { delete state.saved[key] },
+			},
+			dispatchEvent: () => {},
+		}
+		vi.stubGlobal('window', state.window)
+		vi.stubGlobal('CustomEvent', class { constructor(type, options) { this.type = type; this.detail = options.detail } })
 	})
 
 	afterEach(() => vi.unstubAllGlobals())
@@ -165,16 +166,21 @@ describe('FloaterControl drag handle', () =>
 
 	it('restores saved left/top coordinates regardless of anchor', async () =>
 	{
-		state.saved = { test_x: 125, test_y: 250 }
-		const props = Vue.ref({ name: 'test', modelValue: true, anchor: 'bottom-right', initialX: 10, initialY: 20 })
+		state.saved = { test_x: '125', test_y: '250' }
+		const props = Vue.ref({ name: 'test', modelValue: true, anchor: 'bottom-right', initialX: 10, initialY: 20, showXY: true })
 		const app = await mountFloater(props)
-		expect(state.draggable.target.value.props.style).toEqual({ left: '125px', top: '250px' })
+		const { target, options } = state.draggable
+		expect(target.value.props.style).toEqual({ left: '125px', top: '250px' })
+		options.onStart({}, { clientX: 100, clientY: 100 })
+		options.onMove({}, { clientX: 115, clientY: 120 })
+		await Vue.nextTick()
+		expect(target.value.props.style).toEqual({ left: '140px', top: '270px' })
 		app.unmount()
 	})
 
 	it('initializes an unsaved axis when first shown', async () =>
 	{
-		state.saved = { test_x: 125 }
+		state.saved = { test_x: '125' }
 		const props = Vue.ref({ name: 'test', modelValue: false, anchor: 'bottom-right', initialX: 10, initialY: 20 })
 		const app = await mountFloater(props)
 		expect(state.draggable.target.value).toBe(null)
