@@ -1,6 +1,6 @@
 <script setup>
 
-    import { StorageSerializers, useDraggable } from '@vueuse/core'
+    import { StorageSerializers, useDraggable, useResizeObserver, useWindowSize } from '@vueuse/core'
     import { useKeepInView }    from '@/composables/UseKeepInView'
 
     defineOptions({ inheritAttrs: false })
@@ -33,6 +33,30 @@
         [x.value === null ? 'right' : 'left']: `${x.value ?? props.initialX}px`,
         [y.value === null ? 'bottom' : 'top']: `${y.value ?? props.initialY}px`,
     }))
+    const anchorShortcut = computed(() => props.anchor.split('-').map(part => part[0]).join(''))
+    const { width: viewportWidth, height: viewportHeight } = useWindowSize({ includeScrollbar: false })
+
+    watch([viewportWidth, viewportHeight], ([width, height], [previousWidth, previousHeight]) =>
+    {
+        if (x.value !== null && props.anchor.endsWith('right') && Number.isFinite(previousWidth))
+            x.value += width - previousWidth
+        if (y.value !== null && props.anchor.startsWith('bottom') && Number.isFinite(previousHeight))
+            y.value += height - previousHeight
+    }, { flush: 'sync' })
+
+    let previousSize = null
+    useResizeObserver(floater, entries =>
+    {
+        const { width, height } = entries[0].target.getBoundingClientRect()
+        if (previousSize)
+        {
+            if (x.value !== null && props.anchor.endsWith('right'))
+                x.value += previousSize.width - width
+            if (y.value !== null && props.anchor.startsWith('bottom'))
+                y.value += previousSize.height - height
+        }
+        previousSize = { width, height }
+    })
 
     watchPostEffect(() =>
     {
@@ -93,6 +117,7 @@
                             class="text-color-mid-blue">
                             <span class="mr-2">x: {{(x ?? initialX).toFixed(0)}}</span>
                             <span>y: {{(y ?? initialY).toFixed(0)}}</span>
+                            <span v-if="anchor !== 'top-left'" class="ml-2">{{anchorShortcut}}</span>
                         </span>
 
                         <div class="size-4 bg-white hover:bg-color-light-blue rounded-full flex-center"
@@ -113,6 +138,8 @@
 
 
 <!-- Usage: 
+    The anchor determines which viewport corner retains its offset when resized.
+    With showXY, non-default anchors are shown as tr, bl, or br.
 
     <FloaterControl v-model="showFloaterTwo" name="FloaterTwo" title="Floater Two" keepInView fixed
         class="bg-white w-[400px] h-[300px] p-5">

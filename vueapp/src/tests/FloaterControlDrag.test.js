@@ -4,7 +4,10 @@ import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
 import FloaterControl from '../components/controls/FloaterControl.vue'
 import source from '../components/controls/FloaterControl.vue?raw'
 
-const state = vi.hoisted(() => ({ draggable: null, store: null, saved: {}, keepInView: null, window: null }))
+const state = vi.hoisted(() => ({
+	draggable: null, store: null, saved: {}, keepInView: null, window: null,
+	viewport: null, size: null, resizeObserver: null,
+}))
 
 vi.mock('@vueuse/core', async (importOriginal) =>
 {
@@ -14,6 +17,8 @@ vi.mock('@vueuse/core', async (importOriginal) =>
 		useDraggable: (target, options) => { state.draggable = { target, options } },
 		useLocalStorage: (key, value, options) => original.useLocalStorage(key, value,
 			{ ...options, window: state.window, listenToStorageChanges: false }),
+		useWindowSize: () => state.viewport,
+		useResizeObserver: (target, callback) => { state.resizeObserver = { target, callback } },
 	}
 })
 vi.mock('../stores/AppStore', () => ({ useAppStore: () => state.store }))
@@ -38,8 +43,9 @@ const renderer = Vue.createRenderer({
 			const style = this.props.style
 			const fixed = this.props.class.includes('fixed')
 			return {
-				left: (style.left ? parseFloat(style.left) : 1000 - 200 - parseFloat(style.right)) - (fixed ? 0 : window.scrollX),
-				top: (style.top ? parseFloat(style.top) : 800 - 100 - parseFloat(style.bottom)) - (fixed ? 0 : window.scrollY),
+				left: (style.left ? parseFloat(style.left) : state.viewport.width.value - state.size.width - parseFloat(style.right)) - (fixed ? 0 : window.scrollX),
+				top: (style.top ? parseFloat(style.top) : state.viewport.height.value - state.size.height - parseFloat(style.bottom)) - (fixed ? 0 : window.scrollY),
+				...state.size,
 			}
 		},
 	}),
@@ -71,6 +77,22 @@ async function mountFloater(props, slots = {})
 	return app
 }
 
+function textContent(node)
+{
+	return (node.text || '') + (node.children || []).map(textContent).join('')
+}
+
+function findShortcut(node)
+{
+	if (node.props?.class === 'ml-2') return node
+	for (const child of node.children || [])
+	{
+		const match = findShortcut(child)
+		if (match) return match
+	}
+	return null
+}
+
 describe('FloaterControl drag handle', () =>
 {
 	beforeEach(() =>
@@ -79,6 +101,9 @@ describe('FloaterControl drag handle', () =>
 		state.draggable = null
 		state.saved = {}
 		state.keepInView = null
+		state.viewport = { width: Vue.ref(1000), height: Vue.ref(800) }
+		state.size = { width: 200, height: 100 }
+		state.resizeObserver = null
 		modalTarget.children = []
 		state.window = {
 			scrollX: 30, scrollY: 40,
@@ -196,5 +221,79 @@ describe('FloaterControl drag handle', () =>
 		expect(FloaterControl.props.anchor.validator('bottom-right')).toBe(true)
 		expect(() => FloaterControl.props.anchor.validator('bottomRight')).toThrow('[FloaterControl.anchor]')
 		expect(() => FloaterControl.props.anchor.validator('')).toThrow('[FloaterControl.anchor]')
+	})
+
+	it.each([
+		['top-left', 25, 40],
+		['top-right', 1005, 40],
+		['bottom-left', 25, 800],
+		['bottom-right', 1005, 800],
+	])('preserves %s offsets after dragging and resizing the viewport', async (anchor, left, top) =>
+	{
+		const props = Vue.ref({ name: 'test', modelValue: true, anchor, initialX: 10, initialY: 20 })
+		const app = await mountFloater(props)
+		const { target, options } = state.draggable
+		state.resizeObserver.callback([{ target: target.value }])
+		options.onStart({}, { clientX: 100, clientY: 100 })
+		options.onMove({}, { clientX: 115, clientY: 120 })
+		state.viewport.width.value = 1200
+		state.viewport.height.value = 900
+		await Vue.nextTick()
+		expect(target.value.props.style).toEqual({ left: `${left}px`, top: `${top}px` })
+		state.viewport.width.value = 900
+		state.viewport.height.value = 700
+		await Vue.nextTick()
+		expect(target.value.props.style).toEqual({
+			left: `${left - (anchor.endsWith('right') ? 300 : 0)}px`,
+			top: `${top - (anchor.startsWith('bottom') ? 200 : 0)}px`,
+		})
+		app.unmount()
+	})
+
+	it('preserves bottom-right offsets when the floater changes size', async () =>
+	{
+		const props = Vue.ref({ name: 'test', modelValue: true, anchor: 'bottom-right', initialX: 10, initialY: 20 })
+		const app = await mountFloater(props)
+		const target = state.draggable.target.value
+		state.resizeObserver.callback([{ target }])
+		state.size = { width: 250, height: 120 }
+		state.resizeObserver.callback([{ target }])
+		await Vue.nextTick()
+		expect(target.props.style).toEqual({ left: '740px', top: '660px' })
+		app.unmount()
+	})
+
+	it('tracks viewport changes while hidden', async () =>
+	{
+		const props = Vue.ref({ name: 'test', modelValue: true, anchor: 'bottom-right', initialX: 10, initialY: 20 })
+		const app = await mountFloater(props)
+		props.value = { ...props.value, modelValue: false }
+		await Vue.nextTick()
+		state.viewport.width.value = 1200
+		state.viewport.height.value = 900
+		props.value = { ...props.value, modelValue: true }
+		await Vue.nextTick()
+		expect(state.draggable.target.value.props.style).toEqual({ left: '990px', top: '780px' })
+		app.unmount()
+	})
+
+	it.each([
+		['top-left', ''],
+		['top-right', 'tr'],
+		['bottom-left', 'bl'],
+		['bottom-right', 'br'],
+	])('shows the %s anchor shortcut alongside coordinates', async (anchor, shortcut) =>
+	{
+		const props = Vue.ref({ name: 'test', modelValue: true, anchor, initialX: 10, initialY: 20, showXY: true })
+		const app = await mountFloater(props)
+		await Vue.nextTick()
+		const header = state.draggable.target.value.children[0]
+		const text = textContent(header)
+		expect(text).toContain('x:')
+		expect(text).toContain('y:')
+		const label = findShortcut(header)
+		if (shortcut) expect(textContent(label)).toBe(shortcut)
+		else expect(label).toBe(null)
+		app.unmount()
 	})
 })
