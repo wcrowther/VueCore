@@ -22,6 +22,7 @@ export const examplesDataList =
         { name: 'MultiSelect', example: 'MultiSelectExample', show: true, featured: false, type: '', order: 5},
         { name: 'PanZoom', example: 'PanZoomExample', show: true, featured: false, type: '', order: 5},
         { name: 'Drawers', example: 'DrawersExample', show: true, featured: false, type: '', order: 5},
+        { name: 'SideBySide', example: 'SideBySideExample', show: true, featured: false, type: '', order: 5},
         { name: 'TabsFlowBar', example: 'TabsFlowBarExample', show: false, featured: false, type: '', order: 5},
         { name: 'TabsControl', example: 'TabsControlExample', show: true, featured: false, type: '', order: 5},
         { name: 'TabsFlowControl', example: 'TabsFlowExample', show: true, featured: false, type: '', order: 5},
