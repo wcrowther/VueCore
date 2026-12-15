@@ -6,11 +6,14 @@
 	{
 		id:			{ type: String, default: 'SideBySideControl' },
 		breakPoint:	{ type: Number, default: 768 },
+		FirstName:	{ type: String, default: 'First' },
+		SecondName:	{ type: String, default: 'Second' },
+		tabsOnly:	{ type: Boolean, default: false },
 	})
 
 	const containerRef = ref(null)
 	const { width: containerWidth } = useElementSize(containerRef)
-	const tabList = ['First', 'Second']
+	const tabList = computed(() => ({ First: props.FirstName, Second: props.SecondName }))
 
 </script>
 
@@ -18,7 +21,7 @@
 
 	<div :id="props.id" ref="containerRef" class="min-w-0">
 
-		<TabsControl v-if="containerWidth <= props.breakPoint"
+		<TabsControl v-if="props.tabsOnly || containerWidth <= props.breakPoint"
 			:id="props.id + 'Tabs'" :tabList contentBorder>
 			<template #First>
 				<slot name="first" />
