@@ -39,8 +39,8 @@
 			Set <b>tabsOnly</b> to keep the tabbed layout at any width.
 		</div>
 		<div>
-			Switching tabs or crossing the breakpoint unmounts content, so keep any state that
-			must survive those changes in a parent component.
+			Both slots stay mounted when switching tabs or crossing the breakpoint, so their
+			local state is preserved. Type in the fields below and resize the container to try it.
 		</div>
 	</HelpBox>
 
@@ -53,6 +53,7 @@
 				This content is available in the Overview tab on narrow containers, and in the left
 				panel on wider containers.
 			</p>
+			<input aria-label="Overview note" placeholder="Type a note" class="mt-4 w-full border border-gray-400 p-2" />
 		</template>
 
 		<template #second>
@@ -61,6 +62,7 @@
 				This content is available in the Details tab on narrow containers, and in the right
 				panel on wider containers.
 			</p>
+			<input aria-label="Details note" placeholder="Type another note" class="mt-4 w-full border border-gray-400 p-2" />
 		</template>
 	</SideBySideControl>
 

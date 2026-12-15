@@ -13,7 +13,9 @@
 
 	const containerRef = ref(null)
 	const { width: containerWidth } = useElementSize(containerRef)
-	const tabList = computed(() => ({ First: props.FirstName, Second: props.SecondName }))
+	const showTabs = computed(() => props.tabsOnly || containerWidth.value <= props.breakPoint)
+	const firstPanelRef = ref(null)
+	const secondPanelRef = ref(null)
 
 </script>
 
@@ -21,23 +23,23 @@
 
 	<div :id="props.id" ref="containerRef" class="min-w-0">
 
-		<TabsControl v-if="props.tabsOnly || containerWidth <= props.breakPoint"
-			:id="props.id + 'Tabs'" :tabList contentBorder>
+		<TabsControl v-show="showTabs" :id="props.id + 'Tabs'"
+			:tabList="{ First: props.FirstName, Second: props.SecondName }" contentBorder keepAlive>
 			<template #First>
-				<slot name="first" />
+				<Teleport v-if="firstPanelRef" :to="firstPanelRef" :disabled="showTabs">
+					<slot name="first" />
+				</Teleport>
 			</template>
 			<template #Second>
-				<slot name="second" />
+				<Teleport v-if="secondPanelRef" :to="secondPanelRef" :disabled="showTabs">
+					<slot name="second" />
+				</Teleport>
 			</template>
 		</TabsControl>
 
-		<div v-else class="grid grid-cols-2 gap-4 min-w-0">
-			<div class="min-w-0 border border-gray-400 bg-white p-5">
-				<slot name="first" />
-			</div>
-			<div class="min-w-0 border border-gray-400 bg-white p-5">
-				<slot name="second" />
-			</div>
+		<div v-show="!showTabs" class="grid grid-cols-2 gap-4 min-w-0">
+			<div ref="firstPanelRef" class="min-w-0 border border-gray-400 bg-white p-5" />
+			<div ref="secondPanelRef" class="min-w-0 border border-gray-400 bg-white p-5" />
 		</div>
 
 	</div>
