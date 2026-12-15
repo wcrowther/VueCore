@@ -11,11 +11,11 @@
 		tabsOnly:	{ type: Boolean, default: false },
 	})
 
-	const containerRef = ref(null)
+	const containerRef = useTemplateRef('containerRef')
 	const { width: containerWidth } = useElementSize(containerRef)
 	const showTabs = computed(() => props.tabsOnly || containerWidth.value <= props.breakPoint)
-	const firstPanelRef = ref(null)
-	const secondPanelRef = ref(null)
+	const firstPanelRef = useTemplateRef('firstPanelRef')
+	const secondPanelRef = useTemplateRef('secondPanelRef')
 
 </script>
 
