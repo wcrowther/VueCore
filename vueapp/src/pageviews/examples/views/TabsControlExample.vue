@@ -30,12 +30,28 @@
 	</PageTitleBox>
 
 	<InfoBox>
-		This example demonstrates the usage of the TabsFlowBar component with different overflow behaviors.
+		These examples show how TabsControl creates tabs from different list formats and displays
+		the corresponding named slot.
 	</InfoBox>
 
-	<div class="font-bold mb-7">
+	<HelpBox>
+		<div class="mb-3">
+			Use <b>v-model:activeTab</b> to control the selected tab from outside the control.
+			If the model is invalid, the control uses its internal selection or defaults to the first tab.
+		</div>
+		<div>
+			By default, switching tabs unmounts the previous tab's content. Set <b>keepAlive</b>
+			to keep all tab content mounted and preserve its local state.
+		</div>
+	</HelpBox>
+
+	<div class="font-bold mb-2">
 		Primitive list (strings/numbers)
 	</div>
+	<p class="text-sm mb-5">
+		Each list value identifies a tab and its named slot; these values are also displayed as labels.
+		The button above shares the selected value, so either control can change the active tab.
+	</p>
 
 	<TabsControl v-model:activeTab="tabValue" :tabList="primitiveTabs" 
 		altDesign class="mb-7" contentBorder :minHeight="100">
@@ -58,9 +74,13 @@
 
 	</TabsControl>
 
-	<div class="font-bold mb-7">
+	<div class="font-bold mb-2">
 		Lookup object (uses value as default)
 	</div>
+	<p class="text-sm mb-5">
+		Object keys identify the tabs and their slots; object values provide the displayed labels.
+		For example, <code>apples</code> selects the <code>#apples</code> slot and displays "Apples".
+	</p>
 
 	<TabsControl :tabList="lookupTabs" class="mb-7" contentBorder :minHeight="100">
 
@@ -82,9 +102,13 @@
 
 	</TabsControl>
 
-	<div class="font-bold mb-7">
+	<div class="font-bold mb-2">
 		Object list (tabFieldName optional; defaults to first field)
 	</div>
+	<p class="text-sm mb-5">
+		Here <code>tabFieldName="title"</code> uses each item's title as the tab label and slot name.
+		Without it, the first field of the first object selects the field used for every item.
+	</p>
 
 	<TabsControl :tabList="radiationTabs" tabFieldName="title" class="mb-7" contentBorder :minHeight="100">
 
@@ -105,9 +129,13 @@
 		</template>
 	</TabsControl>
 
-	<div class="font-bold mb-7">
+	<div class="font-bold mb-2">
 		Object list (dynamic templates from description)
 	</div>
+	<p class="text-sm mb-5">
+		This version uses the same titles for its tabs, but generates the named slots in a loop
+		and displays each item's description.
+	</p>
 
 	<TabsControl :tabList="radiationTabs" tabFieldName="title" class="mb-7" contentBorder :minHeight="180">
 
