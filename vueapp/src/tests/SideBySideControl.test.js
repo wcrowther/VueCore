@@ -74,7 +74,8 @@ function mountControl(initialProps = {}, slots = {})
 	const app = renderer.createApp({
 		render: () => Vue.h(SideBySideControl, props.value, {
 			first: slots.first || (() => Vue.h('p', 'first content')),
-			second: slots.second || (() => Vue.h('p', 'second content'))
+			second: slots.second || (() => Vue.h('p', 'second content')),
+			...(slots.right ? { right: slots.right } : {})
 		})
 	})
 	app.provide(Vue.ssrContextKey, {})
@@ -96,7 +97,7 @@ describe('SideBySideControl', () =>
 
 	it('uses custom labels without changing the slots, even for equal or updated labels', async () =>
 	{
-		const control = mountControl({ FirstName: 'Same', SecondName: 'Same' })
+		const control = mountControl({ FirstTitle: 'Same', SecondTitle: 'Same' })
 		await Vue.nextTick()
 		expect(control.byText('Same')).toHaveLength(2)
 		expect(control.byText('first content')).toHaveLength(1)
@@ -106,11 +107,49 @@ describe('SideBySideControl', () =>
 		await Vue.nextTick()
 		expect(control.byText('second content')).toHaveLength(1)
 
-		control.props.value = { FirstName: 'Overview', SecondName: 'Details' }
+		control.props.value = { FirstTitle: 'Overview', SecondTitle: 'Details' }
 		await Vue.nextTick()
 		expect(control.byText('Overview')).toHaveLength(1)
 		expect(control.byText('Details')).toHaveLength(1)
 		expect(control.byText('second content')).toHaveLength(1)
+		control.app.unmount()
+	})
+
+	it('shows panel headings only in the side-by-side layout', async () =>
+	{
+		state.width.value = 769
+		const control = mountControl({ FirstTitle: 'Overview', SecondTitle: 'Details' })
+		await Vue.nextTick()
+		const hasHeading = label => control.byText(label).some(node =>
+			String(node.props?.class || '').includes('font-bold'))
+		expect(hasHeading('Overview')).toBe(true)
+		expect(hasHeading('Details')).toBe(true)
+
+		state.width.value = 768
+		await Vue.nextTick()
+		expect(hasHeading('Overview')).toBe(false)
+		expect(hasHeading('Details')).toBe(false)
+		control.app.unmount()
+	})
+
+	it('hides side-by-side headings when hideTitles is enabled but keeps tab labels', async () =>
+	{
+		state.width.value = 769
+		const control = mountControl({
+			FirstTitle: 'Overview',
+			SecondTitle: 'Details',
+			hideTitles: true
+		})
+		await Vue.nextTick()
+		const hasHeading = label => control.byText(label).some(node =>
+			String(node.props?.class || '').includes('font-bold'))
+		expect(hasHeading('Overview')).toBe(false)
+		expect(hasHeading('Details')).toBe(false)
+
+		state.width.value = 768
+		await Vue.nextTick()
+		expect(control.byText('Overview')).toHaveLength(1)
+		expect(control.byText('Details')).toHaveLength(1)
 		control.app.unmount()
 	})
 
@@ -128,7 +167,7 @@ describe('SideBySideControl', () =>
 
 		control.props.value = { tabsOnly: false }
 		await Vue.nextTick()
-		expect(control.byText('First')).toHaveLength(0)
+		expect(control.byText('First')).toHaveLength(1)
 		expect(control.byText('first content')).toHaveLength(1)
 		expect(control.byText('second content')).toHaveLength(1)
 
@@ -136,6 +175,51 @@ describe('SideBySideControl', () =>
 		await Vue.nextTick()
 		expect(control.byText('First')).toHaveLength(1)
 		expect(control.byText('second content')).toHaveLength(0)
+		control.app.unmount()
+	})
+
+	it('keeps the right slot visible and stateful across layout changes', async () =>
+	{
+		const mounted = vi.fn()
+		const unmounted = vi.fn()
+		const RightContent = {
+			setup()
+			{
+				const count = Vue.ref(0)
+				Vue.onMounted(mounted)
+				Vue.onUnmounted(unmounted)
+				return () => Vue.h('button', { onClick: () => count.value++ }, `right: ${count.value}`)
+			}
+		}
+		const control = mountControl({}, { right: () => Vue.h(RightContent) })
+		await Vue.nextTick()
+		expect(control.byText('right: 0')).toHaveLength(1)
+		control.byText('right: 0')[0].props.onClick()
+		state.width.value = 769
+		await Vue.nextTick()
+		expect(control.byText('right: 1')).toHaveLength(1)
+		state.width.value = 768
+		await Vue.nextTick()
+		expect(control.byText('right: 1')).toHaveLength(1)
+		expect(mounted).toHaveBeenCalledTimes(1)
+		expect(unmounted).not.toHaveBeenCalled()
+		control.app.unmount()
+		expect(unmounted).toHaveBeenCalledTimes(1)
+	})
+
+	it('supports selecting tabs through the activeTab model and emits user selections', async () =>
+	{
+		const onUpdate = vi.fn()
+		const control = mountControl({ activeTab: 'Second', 'onUpdate:activeTab': onUpdate })
+		await Vue.nextTick()
+		expect(control.byText('second content')).toHaveLength(1)
+
+		control.props.value = { activeTab: 'First', 'onUpdate:activeTab': onUpdate }
+		await Vue.nextTick()
+		expect(control.byText('first content')).toHaveLength(1)
+
+		control.byText('Second')[0].parent.props.onClick()
+		expect(onUpdate).toHaveBeenCalledWith('Second')
 		control.app.unmount()
 	})
 

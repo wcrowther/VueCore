@@ -8,6 +8,8 @@
     const appStore          = useAppStore()
     const { activeFloater } = storeToRefs(appStore)
 
+    const showFloater       = defineModel({ type: Boolean, default: false })
+
     const props = defineProps(
     {
         name:           { type: String,  required: true },
@@ -22,11 +24,10 @@
         dragAnywhere:   { type: Boolean, default: false }, // Allow dragging from anywhere in the floater, not just the header
     })
 
-    const showFloater   = defineModel({ type: Boolean, default: false })
-    const x             = useLocalStorage(`${props.name}_x`, props.anchor.endsWith('right') ? null : props.initialX,
-                            { serializer: StorageSerializers.number })
-    const y             = useLocalStorage(`${props.name}_y`, props.anchor.startsWith('bottom') ? null : props.initialY,
-                            { serializer: StorageSerializers.number })
+    const { width: viewportWidth, height: viewportHeight } = useWindowSize({ includeScrollbar: false })
+
+    const x             = useLocalStorage(`${props.name}_x`, props.anchor.endsWith('right') ?    null : props.initialX, { serializer: StorageSerializers.number })
+    const y             = useLocalStorage(`${props.name}_y`, props.anchor.startsWith('bottom') ? null : props.initialY, { serializer: StorageSerializers.number })
     const floater       = ref(null)
     const header        = ref(null)
     const style         = computed(() => ({
@@ -34,7 +35,6 @@
         [y.value === null ? 'bottom' : 'top']: `${y.value ?? props.initialY}px`,
     }))
     const anchorShortcut = computed(() => props.anchor.split('-').map(part => part[0]).join(''))
-    const { width: viewportWidth, height: viewportHeight } = useWindowSize({ includeScrollbar: false })
 
     watch([viewportWidth, viewportHeight], ([width, height], [previousWidth, previousHeight]) =>
     {

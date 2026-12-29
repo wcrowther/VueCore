@@ -22,10 +22,10 @@
 
 <template>
 
-	<PageTitleBox pageTitle="TabsFlowBar Example">
+	<PageTitleBox pageTitle="TabsControlExample">
 
 		<ListButton v-model:value="tabValue" :rangeList="primitiveTabs" 
-			class="w-fit !bg-white border border-color-dark-blue !text-color-dark-blue" />
+			class="w-fit bg-white! border border-color-dark-blue text-color-dark-blue!" />
 
 	</PageTitleBox>
 

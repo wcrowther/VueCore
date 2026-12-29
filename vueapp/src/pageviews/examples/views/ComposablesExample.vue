@@ -57,11 +57,11 @@ const confirmed = await createConfirm('Confirm this record?')
 const enteredText = await createPromptControl({ message: 'Enter some text' })
 
 // PromptControl with an optional callback, called only when the user confirms
-await createPromptControl({ message: 'Enter some text' }, (text) => console.log(\`Callback: \${text}\`))
+createConfirm('Confirm this record?', () => promptedText = 'Inline callback!')
 
-// In <template> Create Confirm control inline
-<PrimaryButton @click="createConfirm('Confirm this record?', () => console.log('Inline Callback!'))">
-    Confirm With Callback
+// In <template> Create Prompt control inline
+<PrimaryButton class="mr-3" @click="createPromptControl({ message: 'Enter some text' }, (text) => promptedText = text)">
+    Prompt with Callback
 </PrimaryButton>
 `
 
@@ -100,7 +100,7 @@ await createPromptControl({ message: 'Enter some text' }, (text) => console.log(
             <PrimaryButton class="mt-5 mr-3" @click="showAlert">Alert</PrimaryButton>
             <PrimaryButton class="mr-3" @click="tryConfirm">Confirm</PrimaryButton>
             <PrimaryButton class="mt-5 mr-3" @click="tryPrompt">Prompt for Text</PrimaryButton>
-            <PrimaryButton class="mr-3" @click="createConfirm('Confirm this record?', () => console.log('Inline callback!'))">
+            <PrimaryButton class="mr-3" @click="createConfirm('Confirm this record?', () => promptedText = 'Inline callback!')">
                 Confirm with Callback
             </PrimaryButton>
             <PrimaryButton class="mr-3" @click="createPromptControl({ message: 'Enter some text' }, (text) => promptedText = text)">

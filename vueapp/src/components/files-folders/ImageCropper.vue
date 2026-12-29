@@ -28,7 +28,7 @@
 	const sourceFileName 	= ref('')
 	const isSaving 			= ref(false)
 	const crop 				= ref({ x: 50, y: 50, width: 200, height: 200 })
-	const activeCropperTab 	= ref('Source')
+	const activeCropperTab 	= ref('First')
 	const displayScale 		= ref(1)
 	const canvasWidth 		= 800
 	const canvasHeight 		= 500
@@ -263,7 +263,7 @@
 		await saveCropImage(fileName)
 	}
 
-	const switchTab =  () => activeCropperTab.value = activeCropperTab.value === 'Source' ? 'Crop' : 'Source'
+	const switchTab =  () => activeCropperTab.value = activeCropperTab.value === 'First' ? 'Second' : 'First'
 
 	defineExpose(
 	{
@@ -303,37 +303,40 @@
 
 <template>
 	
-	<TabsControl v-model:activeTab="activeCropperTab" class="mb-10" 
-		:tabList="['Source', 'Crop']" keepAlive contentBorder>
+	<input ref="fileInputRef" type="file" accept="image/*" class="hidden" @change="onFileChange">
 
-		<template #Right>
+	<SideBySideControl v-model:activeTab="activeCropperTab" 
+		:breakPoint="960" class="mb-10"
+		FirstTitle="Source" SecondTitle="Crop">
+	
+		<template #right>
 			Aspect Ratio: {{ aspectRatio }}
 			<CheckboxInput v-model="lockAspectRatio" title="Lock Aspect Ratio" />   
 		</template>
 
-		<input ref="fileInputRef" type="file" accept="image/*" class="hidden" @change="onFileChange">
+		<template #first>
+			<div class="overflow-x-auto scrollbar-thin">
+				<div class="relative border border-gray-300 overflow-hidden select-none"
+					:style="{ width: `${canvasWidth}px`, height: `${canvasHeight}px` }">
 
-    	<template #Source>    		
-			<div class="relative border border-gray-300 overflow-hidden select-none"
-				:style="{ width: `${canvasWidth}px`, height: `${canvasHeight}px` }">
+					<canvas ref="canvasRef" :width="canvasWidth" :height="canvasHeight"
+						class="absolute inset-0" />
 
-				<canvas ref="canvasRef" :width="canvasWidth" :height="canvasHeight" 
-					class="absolute inset-0" />
-
-				<SelectionControl ref="selectionRef" :active="!!image"
-					v-model:aspectRatio="aspectRatio" v-model:lockAspectRatio="lockAspectRatio"
-					:displayBounds :canvasHeight :canvasWidth
-					@change="onCropChange" @end="onCropEnd" />
+					<SelectionControl ref="selectionRef" :active="!!image"
+						v-model:aspectRatio="aspectRatio" v-model:lockAspectRatio="lockAspectRatio"
+						:displayBounds :canvasHeight :canvasWidth
+						@change="onCropChange" @end="onCropEnd" />
+				</div>
 			</div>
     	</template>
 
-		<template #Crop>
+		<template #second>
 			<canvas v-show="image" ref="cropPreviewRef"
 				class="border border-gray-300 max-w-full cursor-move select-none"
 				@mousedown.prevent="selectionRef?.startDrag($event, 'moveInverse')" />
 		</template>
 
-    </TabsControl>
+    </SideBySideControl>
 
 </template>
 

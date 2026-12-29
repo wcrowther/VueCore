@@ -31,10 +31,10 @@
 
 <template>
 
-	<PrimaryButton title="Show Editor" @click="showEditor=true" />
+	<PrimaryButton title="Content Editor" @click="showEditor=true" />
 	
 	<ModalControl v-if="showEditor" v-model="showEditor" :showFooter="false"
-		class="pt-1 bg-[#b8d7ed] !overflow-hidden" :height="props.height" :width="props.width" title="Editor">
+		class="pt-1 bg-color-light-blue overflow-hidden!" :height="props.height" :width="props.width" title="Editor">
 
 	    <TabsControl v-model:activeTab="activeEditorTab"
 			class="mb-10" :tabList="['Files', 'Images', 'Content']" >

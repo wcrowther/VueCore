@@ -2,8 +2,8 @@
 
 	const showCode = ref(false)
 	const codeContent =
-`<SideBySideControl id="examplePanels" :breakPoint="768"
-	FirstName="Overview" SecondName="Details">
+`<SideBySideControl id="examplePanels" :breakPoint="960"
+	FirstTitle="Overview" SecondTitle="Details">
 	<template #first>
 		<div>First content area</div>
 	</template>
@@ -14,7 +14,7 @@
 </SideBySideControl>`
 
 	const tabsOnlyCode =
-`<SideBySideControl id="exampleTabsOnly" FirstName="Overview" SecondName="Details" tabsOnly>
+`<SideBySideControl id="exampleTabsOnly" FirstTitle="Overview" SecondTitle="Details" tabsOnly>
 	<template #first>Overview content</template>
 	<template #second>Details content</template>
 </SideBySideControl>`
@@ -35,8 +35,12 @@
 			Place content in the <b>first</b> and <b>second</b> named slots. The
 			<b>breakPoint</b> is measured in pixels against the control's container, not the
 			browser window, and defaults to 768. Use a unique <b>id</b> for each instance.
-			<b>FirstName</b> and <b>SecondName</b> set the tab labels without changing the slot names.
-			Set <b>tabsOnly</b> to keep the tabbed layout at any width.
+			<b>FirstTitle</b> and <b>SecondTitle</b> set the tab labels and the headings above each
+			panel in the side-by-side layout, without changing the slot names.
+			Set <b>tabsOnly</b> to keep the tabbed layout at any width. Set <b>hideTitles</b> to
+			hide the side-by-side headings while keeping the tab labels.
+			The optional <b>right</b> slot appears at the right of the tabs or above the panels.
+			Use <b>v-model:activeTab</b> with <b>First</b> or <b>Second</b> to control the selected tab.
 		</div>
 		<div>
 			Both slots stay mounted when switching tabs or crossing the breakpoint, so their
@@ -44,9 +48,10 @@
 		</div>
 	</HelpBox>
 
-	<CodeBlock v-model="showCode" :codeContent title="SideBySideControl Markup" />
+	<CodeBlock v-model="showCode" :codeContent title="SideBySideControl Markup" class="mb-7" />
 
-	<SideBySideControl id="examplePanels" FirstName="Overview" SecondName="Details" class="mb-7">
+	<SideBySideControl id="examplePanels" :breakPoint="960" 
+		FirstTitle="Overview" SecondTitle="Details" class="mb-7">
 		<template #first>
 			<div class="font-bold mb-3">First content area</div>
 			<p>
@@ -66,9 +71,9 @@
 		</template>
 	</SideBySideControl>
 
-	<div class="font-bold mb-3">Tabs at every width</div>
-	<CodeBlock :codeContent="tabsOnlyCode" title="Tabs-only Markup" />
-	<SideBySideControl id="exampleTabsOnly" FirstName="Overview" SecondName="Details"
+	<CodeBlock :codeContent="tabsOnlyCode" title="Tabs-only Markup"  class="mb-7" />
+
+	<SideBySideControl id="exampleTabsOnly" FirstTitle="Overview" SecondTitle="Details"
 		tabsOnly class="mb-7">
 		<template #first>Overview content</template>
 		<template #second>Details content</template>

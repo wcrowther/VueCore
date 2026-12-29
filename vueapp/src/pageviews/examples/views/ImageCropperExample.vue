@@ -34,7 +34,7 @@
 			While your mouse is over this control, the ExampleList keyboard shortcuts are temporarily disabled.
 			Keyboard shortcuts:
 			<ul class="list-disc pl-6 mt-2 space-y-1">
-				<li><b>Shift + Tab</b>: Toggle between Source and Crop views (in this setup).</li>
+				<li><b>Shift + Tab</b>: Toggle between Source and Crop when displayed as tabs.</li>
 				<li><b>Arrow Keys</b>: Nudge the crop by 1px.</li>
 				<li><b>Ctrl + Arrow Keys</b>: Nudge by 10px.</li>
 				<li><b>Shift + Arrow Keys</b>: Nudge by 25px.</li>
